@@ -5,7 +5,9 @@ namespace App;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class OrganizationService
 {  
@@ -30,6 +32,31 @@ class OrganizationService
             ]);
 
             return $organization;
+        });
+    }
+
+    public function addMember(Organization $organization, array $data ){
+        return DB::transaction(function () use($data, $organization ){
+
+            $user = User::where('email', $data['email'])->firstOrFail();
+
+            $alreadyMember = $organization->users()
+                ->where('users.id', $user->id)
+                ->exists();
+
+            if ($alreadyMember) {
+                throw ValidationException::withMessages([
+                    'email' => ['This user is already a member of this organization.'],
+                ]);
+            }
+
+            $organization->users()->attach($user->id, [
+                'id' => (string) Str::uuid(),
+                'role' => $data['role'],
+                'joined_at' => now(),
+            ]);
+
+            return $user;
         });
     }
 }

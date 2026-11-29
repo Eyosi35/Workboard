@@ -3,7 +3,9 @@
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\RegisterController;
+use App\Models\Organization;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
@@ -15,6 +17,10 @@ Route::post('/login', [LoginController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function (){
     Route::post('/organization/create',[ OrganizationController::class, 'store']);
+    Route::get('/organizations',[ OrganizationController::class, 'index']);
+
+    Route::post('/organizations/{organization}/members',[OrganizationController::class, 'addMember']);
 
     Route::post('/logout', [LoginController::class, 'logout']);
 });
+
