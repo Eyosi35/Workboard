@@ -11,7 +11,7 @@ class Organization extends Model
     /** @use HasFactory<\Database\Factories\OrganizationFactory> */
     use HasFactory, HasUuids;
 
-    protected $fillable = ['name', 'created_by'];
+    protected $fillable = ['name', 'created_by', 'organization_email'];
 
     public function users(){
         return $this->belongsToMany(User::class)
