@@ -20,8 +20,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
-    {
+    public function boot(): void{
         Gate::define('manage-organization-members', function (
         User $user,
         Organization $organization
@@ -29,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
         return $user->organizations()
             ->where('organizations.id', $organization->id)
             ->wherePivot('role', 'admin')
+            ->exists();
+    });
+
+    Gate::define('view-organization-members', function(
+        User $user,
+        Organization $organization,    
+    ){
+        return $user->organizations()
+            ->Where('organizations.id', $organization->id)
             ->exists();
     });
     }

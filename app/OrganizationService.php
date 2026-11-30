@@ -59,4 +59,33 @@ class OrganizationService
             return $user;
         });
     }
+
+    public function updateRole(
+        Organization $organization,
+        User $user,
+        string $role 
+    ){
+        $membership = $organization->users()
+            ->where('users.id', $user->id)
+            ->first();
+        
+        if(!$membership){
+            throw ValidationException::withMessages([
+                'message' => 'employee does not exits'
+            ]);
+        }
+
+
+        if ($membership->pivot->role === 'admin') {
+            throw ValidationException::withMessages([
+                'role' => ['An organization admin cannot be demoted through this endpoint.'],
+            ]);
+        }
+
+        $organization->users()->updateExistingPivot($user->id, [
+            'role' => $role,
+        ]);
+
+        return $organization;
+    }
 }

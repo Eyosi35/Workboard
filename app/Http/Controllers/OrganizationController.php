@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AddOrganizationMemberRequest;
 use App\Http\Requests\StoreOrganizationRequest;
+use App\Http\Requests\UpdateOrganizationMemberRoleRequest;
 use App\Models\Organization;
 use App\Models\User;
 use App\OrganizationService;
@@ -59,5 +60,33 @@ class OrganizationController extends Controller
                 'role' => $request->validated()['role'],
             ],
         ], 201);
+    }
+
+    public function members(Organization $organization){
+        Gate::authorize('view-organization-members', $organization);
+        
+        $user = $organization->users()->get();
+
+        return response()->json([
+            'members' => $user
+        ]);
+    }
+
+    public function updateRole(
+        UpdateOrganizationMemberRoleRequest $request,
+        OrganizationService $service,
+        Organization $organization,
+        User $user){
+
+        Gate::authorize('manage-organization-members', $organization);
+
+        $validated = $request->validated();        
+
+        $updatedEmployee = $service->updateRole($organization, $user, $validated['role']);
+
+        return response()->json([
+            'message' => 'Role changed Successfylly',
+            'updated_employee_info' => $updatedEmployee
+        ]);
     }
 }

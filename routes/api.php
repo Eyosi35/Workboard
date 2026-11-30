@@ -19,8 +19,10 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::post('/organization/create',[ OrganizationController::class, 'store']);
     Route::get('/organizations',[ OrganizationController::class, 'index']);
 
+    Route::get('/organizations/{organization}/members',[OrganizationController::class, 'members']);
     Route::post('/organizations/{organization}/members',[OrganizationController::class, 'addMember']);
-
+    Route::patch('/organizations/{organization}/members/{user}', [OrganizationController::class, 'updateRole']);
+    
     Route::post('/logout', [LoginController::class, 'logout']);
 });
 
