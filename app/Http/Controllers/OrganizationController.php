@@ -89,4 +89,19 @@ class OrganizationController extends Controller
             'updated_employee_info' => $updatedEmployee
         ]);
     }
+
+    public function removeMember(
+        Request $request,
+        Organization $organization,
+        User $user,
+        OrganizationService $service
+    ){
+        Gate::authorize('manage-organization-members', $organization);
+
+        $service->removeMember($organization, $user, $request->user());
+
+        return response()->json([
+            'message' => 'Employee removed successfully'
+        ]);
+    }
 }

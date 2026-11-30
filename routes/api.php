@@ -22,7 +22,8 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/organizations/{organization}/members',[OrganizationController::class, 'members']);
     Route::post('/organizations/{organization}/members',[OrganizationController::class, 'addMember']);
     Route::patch('/organizations/{organization}/members/{user}', [OrganizationController::class, 'updateRole']);
-    
+    Route::delete('/organizations/{organization}/members/{user}', [OrganizationController::class, 'removeMember']);
+
     Route::post('/logout', [LoginController::class, 'logout']);
 });
 

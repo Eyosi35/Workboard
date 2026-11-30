@@ -88,4 +88,33 @@ class OrganizationService
 
         return $organization;
     }
+
+    public function removeMember(Organization $organization, User $user, User $actor){
+
+        $membership = $organization->users()
+            ->where('users.id', $user->id)
+            ->first();
+        
+        if ($user->id === $actor->id) {
+            throw ValidationException::withMessages([
+                'user' => ['You cannot remove yourself from this organization.'],
+            ]);
+        }
+
+        if(!$membership){
+            throw ValidationException::withMessages([
+                'message' => 'Employee does not exits'
+            ]);
+        }
+
+        if ($membership->pivot->role === 'admin') {
+            throw ValidationException::withMessages([
+                'role' => ['An organization admin cannot be deleted through this endpoint.'],
+            ]);
+        }
+
+        $organization->users()->detach($user->id);
+
+       return $membership;
+    }
 }
