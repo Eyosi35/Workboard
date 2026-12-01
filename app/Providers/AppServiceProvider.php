@@ -39,5 +39,15 @@ class AppServiceProvider extends ServiceProvider
             ->Where('organizations.id', $organization->id)
             ->exists();
     });
+
+    Gate::define('create-project', function (
+        User $user,
+        Organization $organization){
+            return $user->organizations()
+                ->where('organizations.id', $organization->id)
+                ->wherePivotIn('role', ['admin','manager'])
+                ->exists();
+    });
+    
     }
 }

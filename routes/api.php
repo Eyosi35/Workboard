@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrganizationController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
 use App\Models\Organization;
 use Illuminate\Http\Request;
+use Illuminate\Image\Transformations\Rotate;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,8 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::post('/organizations/{organization}/members',[OrganizationController::class, 'addMember']);
     Route::patch('/organizations/{organization}/members/{user}', [OrganizationController::class, 'updateRole']);
     Route::delete('/organizations/{organization}/members/{user}', [OrganizationController::class, 'removeMember']);
+
+    Route::post('/organizations/{organization}/projects', [ProjectController::class, 'store']);
 
     Route::post('/logout', [LoginController::class, 'logout']);
 });
