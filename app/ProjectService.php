@@ -42,4 +42,23 @@ class ProjectService
             return $project;
         });
     }
+
+    public function getOrganizationProject(
+        User $user,
+        Organization $organization
+    ){
+        $role = $user->organizations()
+            ->where('organizations.id', $organization->id)
+            ->first()
+            ->pivot->role;
+
+        if ($role === 'admin') {
+            return $organization->projects()->get();
+        }
+
+        return $organization->projects()
+            ->whereHas('users', function ($query) use ($user) {
+                $query->where('users.id', $user->id);
+            })->get();
+        }
 }
