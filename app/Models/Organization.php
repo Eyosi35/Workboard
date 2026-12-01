@@ -22,4 +22,8 @@ class Organization extends Model
     public function creator(){
         return $this->hasOne(User::class, 'created_by');
     }
+
+    public function projects(){
+        return $this->hasMany(Project::class);
+    }
 }

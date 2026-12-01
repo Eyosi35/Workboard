@@ -36,4 +36,11 @@ class User extends Authenticatable
     public function isAdmin(){
         return $this-> role === 'admin';
     }
+
+    public function projects(){
+        return $this->belongsToMany(Project::class)
+            ->withPivot('id', 'joined_at')
+            ->withTimestamps();
+    }
+    
 }
