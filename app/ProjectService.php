@@ -7,7 +7,7 @@ use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
+use Illuminate\Validation\ValidationException;
 
 class ProjectService
 {
@@ -60,5 +60,42 @@ class ProjectService
             ->whereHas('users', function ($query) use ($user) {
                 $query->where('users.id', $user->id);
             })->get();
-        }
+    }
+
+    public function addMember(
+        Project $project,
+        string $email
+    ): User {
+        return DB::transaction(function () use ($project, $email) {
+
+            $targetUser = User::where('email', $email)->firstOrFail();
+
+            $belongsToOrganization = $project->organization->users()
+                ->where('users.id', $targetUser->id)
+                ->exists();
+
+            if (!$belongsToOrganization) {
+                throw ValidationException::withMessages([
+                    'email' => ['This user does not belong to the project organization.'],
+                ]);
+            }
+
+            $alreadyMember = $project->users()
+                ->where('users.id', $targetUser->id)
+                ->exists();
+
+            if ($alreadyMember) {
+                throw ValidationException::withMessages([
+                    'email' => ['This user is already assigned to the project.'],
+                ]);
+            }
+
+            $project->users()->attach($targetUser->id, [
+                'id' => (string) Str::uuid(),
+                'joined_at' => now(),
+            ]);
+
+            return $targetUser;
+        });
+    }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AddProjectMemberRequest;
 use App\Http\Requests\StoreProjectRequest;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\User;
 use App\ProjectService;
 use Illuminate\Http\Request;
@@ -46,5 +48,24 @@ class ProjectController extends Controller
             'message' => 'Project created successfully',
             'project' => $project
         ]);
+    }
+
+    public function addMember(
+        AddProjectMemberRequest $request,
+        ProjectService $service,
+        Project $project
+    ){
+        Gate::authorize('manage-project-members', $project);
+
+        $validated = $request->validated();
+
+        $member = $service->addMember(
+            $project,
+            $validated['email']);
+
+        return response()->json([
+            'message' => 'Employee added',
+            'member' => $member
+        ],201);
     }
 }

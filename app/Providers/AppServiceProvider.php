@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -55,6 +56,22 @@ class AppServiceProvider extends ServiceProvider
             return $user->organizations()
                 ->where('organizations.id', $organization->id)
                 ->exists();
+    });
+
+    Gate::define('manage-project-members', function(
+        User $user,
+        Project $project
+    ){
+        $membership = $user->organizations()
+            ->where('organizations.id',$project->organization_id)
+            ->first();
+
+        if(!$membership){
+            return false;
+        }
+
+        return $membership->pivot->role === 'admin'
+            || $project->Created_by === $user-> id;
     });
     
     }
