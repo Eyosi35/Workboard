@@ -73,6 +73,27 @@ class AppServiceProvider extends ServiceProvider
         return $membership->pivot->role === 'admin'
             || $project->Created_by === $user-> id;
     });
+
+    Gate::define('view-project-members', function (
+        User $user, 
+        Project $project
+        ){
+        $organizationMembership = $user->organizations()
+            ->where('organizations.id', $project->organization_id)
+            ->first();
+
+        if (!$organizationMembership) {
+            return false;
+        }
+
+        if ($organizationMembership->pivot->role === 'admin') {
+            return true;
+        }
+
+        return $project->users()
+            ->where('users.id', $user->id)
+            ->exists();
+    });
     
     }
 }

@@ -50,6 +50,19 @@ class ProjectController extends Controller
         ]);
     }
 
+    public function members(
+        Project $project,
+        ProjectService $service
+    ) {
+        Gate::authorize('view-project-members', $project);
+
+        $members = $service->getProjectMembers($project);
+
+        return response()->json([
+            'members' => $members,
+        ]);
+    }
+
     public function addMember(
         AddProjectMemberRequest $request,
         ProjectService $service,

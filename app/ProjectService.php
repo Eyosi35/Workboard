@@ -62,6 +62,12 @@ class ProjectService
             })->get();
     }
 
+    public function getProjectMembers(Project $project){
+        return $project->users()
+            ->select('users.id', 'users.name', 'users.email')
+            ->get();
+    }
+
     public function addMember(
         Project $project,
         string $email
