@@ -24,7 +24,7 @@ class AddOrganizationMemberRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email', 'string', 'exists:users,email'],
-            'role' => ['required', 'in:manager,employee']
+            'role' => ['required', 'string']
         ];
     }
 }

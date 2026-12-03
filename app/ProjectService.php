@@ -102,6 +102,52 @@ class ProjectService
             ]);
 
             return $targetUser;
+        });    
+    }
+
+    public function removeMember(
+        Project $project,
+        string $email,
+        User $actor
+    ){
+        return DB::transaction(function () use ($project, $email, $actor){
+            $targetUser = User::where('email', $email)->firstOrFail();
+
+            $belongsToOrganization = $project->organization->users()
+                ->where('users.id', $targetUser->id)
+                ->exists();
+
+            $belongsToProject = $project->users()
+                ->where('users.id', $targetUser->id)
+                ->exists();
+
+            if (!$belongsToOrganization) {
+                throw ValidationException::withMessages([
+                    'email' => ['This user does not belong to the project organization.'],
+                ]);
+            }
+
+            if (!$belongsToProject) {
+                throw ValidationException::withMessages([
+                    'email' => ['This user does not belong to the project.'],
+                ]);
+            }
+
+            if($actor->id === $targetUser->id){
+                throw ValidationException::withMessages([
+                    'user' => ['You can not delete yourself from the project'],
+                ]);
+            }
+
+            if ($project->created_by === $targetUser->id) {
+                throw ValidationException::withMessages([
+                    'user' => ['You cannot remove the project creator.'],
+                ]);
+            }
+
+            $project->users()->detach($targetUser->id);
+
+            return $targetUser;
         });
     }
 }

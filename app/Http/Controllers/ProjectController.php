@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AddProjectMemberRequest;
+use App\Http\Requests\RemoveProjectMember;
 use App\Http\Requests\StoreProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
@@ -50,7 +51,7 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function members(
+    public function projectMembers(
         Project $project,
         ProjectService $service
     ) {
@@ -80,5 +81,26 @@ class ProjectController extends Controller
             'message' => 'Employee added',
             'member' => $member
         ],201);
+    }
+
+    public function removeMember(
+        RemoveProjectMember $request,
+        ProjectService $service,
+        Project $project
+    ){
+        Gate::authorize('manage-project-members', $project);
+        $validated = $request->validated();
+
+        $actor = $request->user();
+        $targetUser = $service->removeMember(
+            $project,
+            $validated['email'],
+            $actor
+        );
+
+        return response()->json([
+            'message' => 'Member deleted from the project',
+            'member' => $targetUser
+        ]);
     }
 }

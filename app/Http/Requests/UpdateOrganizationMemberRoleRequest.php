@@ -23,7 +23,7 @@ class UpdateOrganizationMemberRoleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['string','required', 'in:manager,employee'],
+            'role' => ['string','required'],
         ];
     }
 }
