@@ -19,13 +19,26 @@ class ProjectController extends Controller
         ProjectService $service,
         Organization $organization
     ){
-        Gate::authorize('view-organization-project', $organization);
+        Gate::authorize('view-organization-projects', $organization);
         $user = $request->user();
 
         $projects = $service->getOrganizationProject($user, $organization);
 
         return response()->json([
             'projects'=> $projects
+        ]);
+    }
+
+    public function show(
+        Project $project,
+        ProjectService $service
+    ) {
+        Gate::authorize('view-project', $project);
+
+        $project = $service->getProjectDetails($project);
+
+        return response()->json([
+            'project' => $project
         ]);
     }
 

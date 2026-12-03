@@ -62,6 +62,14 @@ class ProjectService
             })->get();
     }
 
+    public function getProjectDetails(Project $project)
+    {
+        return $project->load([
+            'organization:id,name,organization_email',
+            'creator:id,name,email',
+        ]);
+    }
+
     public function getProjectMembers(Project $project){
         return $project->users()
             ->select('users.id', 'users.name', 'users.email')

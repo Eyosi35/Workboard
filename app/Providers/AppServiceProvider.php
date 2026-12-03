@@ -94,6 +94,24 @@ class AppServiceProvider extends ServiceProvider
             ->where('users.id', $user->id)
             ->exists();
     });
-    
+
+    Gate::define('view-project', function (User $user, Project $project) {
+
+    $organizationMembership = $user->organizations()
+        ->where('organizations.id', $project->organization_id)
+        ->first();
+
+    if (!$organizationMembership) {
+        return false;
     }
-}
+
+    if ($organizationMembership->pivot->role === 'admin') {
+        return true;
+    }
+
+    return $project->users()
+        ->where('users.id', $user->id)
+        ->exists();
+    });
+    }
+}    
