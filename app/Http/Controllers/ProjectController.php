@@ -126,6 +126,24 @@ class ProjectController extends Controller
             Gate::authorize('manage-project-members/project', $project);
 
             $validated = $request->validated();
-            $project = $service->updateProject($project, $validated);
+            $updatedProject = $service->updateProject($project, $validated);
+
+            return response()->json([
+                'message' => 'Project updated successfully',
+                'project' => $updatedProject->fresh()
+            ]);
+    }
+
+    public function destroy(
+    Project $project,
+    ProjectService $service
+    ) {
+        Gate::authorize('manage-project-members/project', $project);
+
+        $service->deleteProject($project);
+
+        return response()->json([
+            'message' => 'Project deleted successfully'
+        ]);
     }
 }

@@ -164,4 +164,10 @@ class ProjectService
             return $project->refresh();
         });
     }   
+
+    public function deleteProject(Project $project): bool{
+        return DB::transaction(function () use ($project) {
+            return $project->delete();
+        });
+    }
 }
