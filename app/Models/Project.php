@@ -30,5 +30,9 @@ class Project extends Model
         return $this->belongsToMany(User::class)
             ->withPivot('id', 'joined_at')
             ->withTimestamps();
-    }
+     }
+
+     public function tasks(){
+     return $this->hasMany(Task::class);
+     }
 }

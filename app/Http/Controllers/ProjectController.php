@@ -9,7 +9,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
-use App\ProjectService;
+use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -17,7 +17,7 @@ class ProjectController extends Controller
 {
     public function index(
         Request $request,
-        ProjectService $service,
+        Project $service,
         Organization $organization
     ){
         Gate::authorize('view-organization-projects', $organization);
@@ -34,7 +34,7 @@ class ProjectController extends Controller
         Project $project,
         ProjectService $service
     ) {
-        Gate::authorize('view-project', $project);
+        Gate::authorize('access-project', $project);
 
         $project = $service->getProjectDetails($project);
 
@@ -69,7 +69,7 @@ class ProjectController extends Controller
         Project $project,
         ProjectService $service
     ) {
-        Gate::authorize('view-project-members', $project);
+        Gate::authorize('access-project', $project);
 
         $members = $service->getProjectMembers($project);
 
@@ -123,7 +123,7 @@ class ProjectController extends Controller
         Project $project,
         ProjectService $service
         ){
-            Gate::authorize('manage-project-members/project', $project);
+            Gate::authorize('update-project', $project);
 
             $validated = $request->validated();
             $updatedProject = $service->updateProject($project, $validated);
@@ -138,7 +138,7 @@ class ProjectController extends Controller
     Project $project,
     ProjectService $service
     ) {
-        Gate::authorize('manage-project-members/project', $project);
+        Gate::authorize('delete-project', $project);
 
         $service->deleteProject($project);
 

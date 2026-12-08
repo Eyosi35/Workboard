@@ -7,7 +7,7 @@ use App\Http\Requests\StoreOrganizationRequest;
 use App\Http\Requests\UpdateOrganizationMemberRoleRequest;
 use App\Models\Organization;
 use App\Models\User;
-use App\OrganizationService;
+use App\Services\OrganizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 

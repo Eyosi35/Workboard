@@ -42,5 +42,13 @@ class User extends Authenticatable
             ->withPivot('id', 'joined_at')
             ->withTimestamps();
     }
+
+    public function createdTasks(){
+        return $this->hasMany(Task::class, 'created_by');
+    }
+
+    public function assignedTasks(){
+        return $this->hasMany(Task::class, 'assigned_to');
+    }
     
 }
