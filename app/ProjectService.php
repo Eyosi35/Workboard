@@ -5,18 +5,15 @@ namespace App;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ProjectService
-{
-    /**
-     * Create a new class instance.
-     */
+{  
     public function __construct()
     {
-        //
     }
 
     public function createProject(
@@ -158,4 +155,13 @@ class ProjectService
             return $targetUser;
         });
     }
+
+    public function updateProject(Project $project, array $data){
+        return DB::transaction(function () use ($project, $data){
+
+            $project->update($data);
+
+            return $project->refresh();
+        });
+    }   
 }

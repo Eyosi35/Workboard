@@ -58,7 +58,7 @@ class AppServiceProvider extends ServiceProvider
                 ->exists();
     });
 
-    Gate::define('manage-project-members', function(
+    Gate::define('manage-project-members/project', function(
         User $user,
         Project $project
     ){
@@ -71,7 +71,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         return $membership->pivot->role === 'admin'
-            || $project->Created_by === $user-> id;
+            || $project->created_by === $user->id;
     });
 
     Gate::define('view-project-members', function (

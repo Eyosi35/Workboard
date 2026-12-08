@@ -33,6 +33,8 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/projects/{project}', [ProjectController::class, 'show'] );
     Route::get('/projects/{project}/members',[ProjectController::class, 'projectMembers']);
     Route::delete('/projects/{project}/members', [ProjectController::class, 'removeMember']);
+    Route::patch('/projects/{project}/members');
+    Route::patch('/projects/{project}', [ProjectController::class, 'updateProject']);
     
     Route::post('/logout', [LoginController::class, 'logout']);
 });

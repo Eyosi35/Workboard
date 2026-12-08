@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AddProjectMemberRequest;
 use App\Http\Requests\RemoveProjectMember;
 use App\Http\Requests\StoreProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
@@ -101,7 +102,7 @@ class ProjectController extends Controller
         ProjectService $service,
         Project $project
     ){
-        Gate::authorize('manage-project-members', $project);
+        Gate::authorize('manage-project-members/project', $project);
         $validated = $request->validated();
 
         $actor = $request->user();
@@ -115,5 +116,16 @@ class ProjectController extends Controller
             'message' => 'Member deleted from the project',
             'member' => $targetUser
         ]);
+    }
+
+    public function updateProject(
+        UpdateProjectRequest $request, 
+        Project $project,
+        ProjectService $service
+        ){
+            Gate::authorize('manage-project-members/project', $project);
+
+            $validated = $request->validated();
+            $project = $service->updateProject($project, $validated);
     }
 }
