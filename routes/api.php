@@ -31,12 +31,16 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/organizations/{organization}/projects', [ProjectController::class, 'index']);
 
     Route::post('/projects/{project}/member', [ProjectController::class, 'addMember']);
+    Route::post('/projects/{project}/members/bulk',[ProjectController::class, 'addMultipleMembers']);
     Route::get('/projects/{project}', [ProjectController::class, 'show'] );
     Route::get('/projects/{project}/members',[ProjectController::class, 'projectMembers']);
     Route::delete('/projects/{project}/members', [ProjectController::class, 'removeMember']);
     Route::patch('/projects/{project}/members');
     Route::patch('/projects/{project}', [ProjectController::class, 'updateProject']);
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
+
+    Route::post('/projects/{project}/task', [TaskController::class, 'store']);
+    Route::post('/projects/{project}/tasks/{task}/assign', [TaskController::class, 'assign']);
     
     Route::post('/logout', [LoginController::class, 'logout']);
 });

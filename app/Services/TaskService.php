@@ -44,4 +44,26 @@ class TaskService
             ]);
         });
     }
+
+    public function assignTask(Task $task, User $user){
+        return DB::transaction(function () use ($task, $user){
+            $user_belongs_to_project = $task->project->users()
+                ->where('users.id', $user->id)
+                ->exists();
+            
+            if(!$user_belongs_to_project){
+                throw ValidationException::withMessages([
+                    "assigned_to" => 'User does not belong to the project'
+                ]);
+            }
+
+            $task->assigned_to = $user->id;
+            $task->save();
+
+            return $task->load([
+                'creator:id,name,email',
+                'assignee:id,name,email',
+            ]);
+        });
+    }
 }

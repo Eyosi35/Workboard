@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AssignTaskRequest;
 use App\Http\Requests\CreateTaskRequest;
 use App\Models\Project;
+use App\Models\Task;
+use App\Models\User;
 use App\Services\TaskService;
 use Illuminate\Support\Facades\Gate;
 
@@ -14,7 +17,8 @@ class TaskController extends Controller
         Project $project,
         TaskService $service
     ) {
-        Gate::authorize('create-task', $project);
+        
+        Gate::authorize('access-project', $project);
         $validated = $request->validated();
 
         $user = $request->user();
@@ -29,5 +33,27 @@ class TaskController extends Controller
             'message' => 'Task created successfully',
             'task' => $task,
         ], 201);
+    }
+
+    public function assign(
+    AssignTaskRequest $request,
+    Project $project,
+    Task $task,
+    TaskService $service
+    ) {
+        Gate::authorize('access-project', $project);
+
+        if ($task->project_id !== $project->id) {
+            abort(404, 'Task does not belong to this project.');
+        }
+
+        $user = User::findOrFail($request->validated('assigned_to'));
+
+        $assignedTask = $service->assignTask($task, $user);
+
+        return response()->json([
+            'message' => 'Task assigned successfully',
+            'task' => $assignedTask,
+        ]);
     }
 }
