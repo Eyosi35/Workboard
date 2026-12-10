@@ -110,6 +110,49 @@ class ProjectService
         });    
     }
 
+    public function addMultipleMembers(Project $project, array $userIds)
+    {
+        return DB::transaction(function () use ($project, $userIds) {
+        
+            $organizationMemberIds = $project->organization
+                ->users()
+                ->whereIn('users.id', $userIds)
+                ->pluck('users.id')
+                ->toArray();
+
+            if (count($organizationMemberIds) !== count($userIds)) {
+                throw ValidationException::withMessages([
+                    'users' => ['One or more users do not belong to this organization.'],
+                ]);
+            }
+
+            $existingMemberIds = $project->users()
+                ->whereIn('users.id', $userIds)
+                ->pluck('users.id')
+                ->toArray();
+
+            $newMemberIds = array_diff($userIds, $existingMemberIds);
+
+            $members = [];
+
+            foreach ($newMemberIds as $userId) {
+                $members[$userId] = [
+                    'id' => (string) Str::uuid(),
+                    'joined_at' => now(),
+                ];
+            }
+
+            if (!empty($members)) {
+                $project->users()->attach($members);
+            }
+
+            return $project->users()
+                ->whereIn('users.id', $userIds)
+                ->get(['users.id', 'users.name', 'users.email']);
+        });
+    }
+
+
     public function removeMember(
         Project $project,
         string $email,

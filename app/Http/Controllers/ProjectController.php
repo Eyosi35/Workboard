@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AddMultipleProjectMembersRequest;
 use App\Http\Requests\AddProjectMemberRequest;
 use App\Http\Requests\RemoveProjectMember;
 use App\Http\Requests\StoreProjectRequest;
@@ -16,17 +17,18 @@ use Illuminate\Support\Facades\Gate;
 class ProjectController extends Controller
 {
     public function index(
-        Request $request,
-        Project $service,
-        Organization $organization
-    ){
+    Request $request,
+    ProjectService $service,
+    Organization $organization
+    ) {
         Gate::authorize('view-organization-projects', $organization);
+
         $user = $request->user();
 
         $projects = $service->getOrganizationProject($user, $organization);
 
         return response()->json([
-            'projects'=> $projects
+            'projects' => $projects
         ]);
     }
 
@@ -95,6 +97,24 @@ class ProjectController extends Controller
             'message' => 'Employee added',
             'member' => $member
         ],201);
+    }
+
+    public function addMultipleMembers(
+        AddMultipleProjectMembersRequest $request,
+        Project $project,
+        ProjectService $service
+    ) {
+        Gate::authorize('manage-project-members', $project);
+
+        $members = $service->addMultipleMembers(
+            $project,
+            $request->validated('users')
+        );
+
+        return response()->json([
+            'message' => 'Project members added successfully',
+            'members' => $members,
+        ], 201);
     }
 
     public function removeMember(
