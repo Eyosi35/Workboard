@@ -1,184 +1,82 @@
-WorkBoard – Project Management API
+# WorkBoard
 
-WorkBoard is a RESTful project management API built with Laravel. It provides a structured backend for managing organizations, projects, and team members, with authentication and role-based access control.
+A project and task management REST API built with Laravel. WorkBoard helps organizations manage members, organize projects, assign tasks, and track work progress.
 
-The project focuses on building a maintainable backend using Laravel’s service classes, form request validation, database relationships, and authorization mechanisms.
+## Tech Stack
 
-🚀 Features
+- PHP
+- Laravel
+- PostgreSQL
+- Laravel Sanctum
+- Pest
 
-Authentication
+## Implemented Features
 
-* User registration.
-* User login and logout.
-* Token-based authentication using Laravel Sanctum.
-* Secure password hashing.
+- **Authentication:** User registration, login, and logout using Laravel Sanctum.
+- **Organization Management:** Organization creation, member management, and role assignment.
+- **Project Management:** Project CRUD, member management, and bulk member assignment.
+- **Task Management:**
+  - Create and view tasks.
+  - View all tasks within a project.
+  - View individual task details.
+  - Assign and unassign users.
+  - View tasks assigned to the authenticated user.
+  - Update task details (implementation in progress).
+- **Authorization:** Gates and project-level access control.
 
-Organization Management
+## What's Next
 
-* Create organizations.
-* Retrieve organizations associated with the authenticated user.
-* Manage organization memberships.
-* Assign roles to organization members.
-* Prevent duplicate memberships.
+- Complete and test task updates.
+- Implement task deletion.
+- Implement task status workflow:
+  - Pending
+  - In Progress
+  - Under Review
+  - Completed
+- Implement task submission, approval, and rejection.
+- Add task comments and discussion history.
+- Write feature and authorization tests.
+- Refine error handling and API consistency.
 
-Project Management
+## Getting Started
 
-* Create projects within organizations.
-* Retrieve projects belonging to an organization.
-* Add employees to projects.
-* Remove members from projects.
-* Control project membership through authorization.
+Clone the repository:
 
-Authorization
+```bash
+git clone https://github.com/Eyosi35/Workboard.git
+cd Workboard
+```
 
-* Laravel Gates for access control.
-* Organization membership-based permissions.
-* Protected API endpoints.
-* Validation of user permissions before performing sensitive operations.
+Install dependencies:
 
-🛠️ Tech Stack
-
-* PHP – Backend programming language.
-* Laravel – Backend framework.
-* PostgreSQL – Relational database.
-* Laravel Sanctum – API authentication.
-* REST API – API architecture.
-* Git & GitHub – Version control.
-
-🏗️ Project Architecture
-
-The application follows a structured approach to separate responsibilities.
-
-app/
-├── Http/
-│   ├── Controllers/
-│   │   ├── Auth/
-│   │   ├── OrganizationController.php
-│   │   └── ProjectController.php
-│   │
-│   └── Requests/
-│       ├── RegisterRequest.php
-│       ├── LoginRequest.php
-│       ├── StoreProjectRequest.php
-│       ├── AddProjectMemberRequest.php
-│       └── RemoveProjectMember.php
-│
-├── Models/
-│   ├── User.php
-│   ├── Organization.php
-│   └── Project.php
-│
-└── Services/
-    ├── OrganizationService.php
-    └── ProjectService.php
-
-Note: The structure above illustrates the main application components and may evolve as development continues.
-
-⚙️ Installation and Setup
-
-1. Clone the repository
-
-git clone <repository-url>
-
-2. Navigate to the project directory
-
-cd workboard
-
-3. Install dependencies
-
+```bash
 composer install
+```
 
-4. Configure environment variables
+Configure the environment:
 
+```bash
 cp .env.example .env
-
-Generate the application key:
-
 php artisan key:generate
+```
 
-5. Configure the database
+Configure your PostgreSQL database in `.env`, then run:
 
-Update your .env file with your PostgreSQL credentials:
-
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=workboard
-DB_USERNAME=your_username
-DB_PASSWORD=your_password
-
-6. Run migrations
-
+```bash
 php artisan migrate
-
-7. Start the development server
-
 php artisan serve
+```
 
-The API will be available at:
+## Running Tests
 
-http://127.0.0.1:8000
+```bash
+php artisan test
+```
 
-🔌 API Endpoints
+## Project Status
 
-Authentication
+WorkBoard is an ongoing backend learning project focused on practical Laravel development, REST API design, database relationships, authorization, and maintainable application architecture.
 
-Method	Endpoint	Description
-POST	/api/register	Register a new user
-POST	/api/login	Authenticate a user
-POST	/api/logout	Log out the authenticated user
+---
 
-Organizations
-
-Method	Endpoint	Description
-GET	/api/organizations	Retrieve user’s organizations
-POST	/api/organizations	Create an organization
-
-Organization Membership
-
-Method	Endpoint	Description
-POST	/api/organizations/{organization}/members	Add an organization member
-
-Projects
-
-Method	Endpoint	Description
-GET	/api/organizations/{organization}/projects	Retrieve organization projects
-POST	/api/organizations/{organization}/projects	Create a project
-POST	/api/projects/{project}/member	Add a project member
-DELETE	/api/projects/{project}/member	Remove a project member
-
-All protected endpoints require a valid Sanctum bearer token.
-
-🧠 Development Principles
-
-The project emphasizes practical backend development concepts:
-
-* Service Classes: Business logic is separated from controllers.
-* Form Request Validation: Incoming API data is validated through dedicated request classes.
-* Eloquent Relationships: Database relationships are managed using Laravel Eloquent.
-* Authorization: Gates are used to control access to protected operations.
-* Database Design: UUID-based identifiers and relational database structures.
-* RESTful Design: API endpoints follow resource-oriented conventions.
-
-🎯 Project Goals
-
-WorkBoard is a practical backend development project focused on improving software engineering skills through real-world implementation.
-
-The main objectives are:
-
-* Build maintainable and scalable Laravel applications.
-* Understand separation of concerns.
-* Practice business logic implementation.
-* Improve database relationship design.
-* Implement authentication and authorization.
-* Develop clean and structured REST APIs.
-
-📌 Project Status
-
-Work in progress 🚧
-
-New features and improvements are being implemented as the project evolves.
-
-⸻
-
-Developed with Laravel and PostgreSQL.
+**Built with Laravel by [Eyosi35](https://github.com/Eyosi35).**
