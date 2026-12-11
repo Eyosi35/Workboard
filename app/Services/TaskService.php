@@ -9,7 +9,32 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TaskService
-{
+{   
+    public function getAssignedTasks(User $user){
+        return $user->assignedTasks()
+            ->with('creator:id,name,email', 'project:id,name')
+            ->latest()
+            ->get();
+    }
+
+    public function getProjectTasks(Project $project)
+    {
+        return $project->tasks()
+            ->with([
+                'creator:id,name,email',
+                'assignee:id,name,email',
+            ])
+            ->latest()
+            ->get();
+    }
+
+    public function getTaskDetail(Task $task){
+        return $task->load([
+            'creator:id,name,email',
+            'assignee:id,name,email',
+        ]);
+    }
+
     public function createTask(Project $project,User $user,array $data
     ): Task {
         return DB::transaction(function () use ($project,$user,$data){

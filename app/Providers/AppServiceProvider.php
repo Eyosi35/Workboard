@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -122,6 +123,14 @@ class AppServiceProvider extends ServiceProvider
 
             return $membership->pivot->role === 'admin'
                 || $project->created_by === $user->id;
+        });
+
+        Gate::define('task-belongs-to-project', function (
+            User $user,
+            Project $project,
+            Task $task
+        ) {
+            return $task->project_id === $project->id;
         });
     }
 }

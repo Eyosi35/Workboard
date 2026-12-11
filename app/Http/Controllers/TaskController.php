@@ -9,10 +9,40 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\TaskService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
+
+    public function index(
+        Project $project,
+        TaskService $service
+    ) {
+        Gate::authorize('access-project', $project);
+
+        $tasks = $service->getProjectTasks($project);
+
+        return response()->json([
+            'tasks' => $tasks
+        ]);
+    }
+
+    public function show(
+        Project $project,
+        Task $task,
+        TaskService $service
+    ) {
+        Gate::authorize('access-project', $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        $task = $service->getTaskDetail($task);
+
+        return response()->json([
+            'task' => $task
+        ]);
+    }
+
     public function store(
         CreateTaskRequest $request,
         Project $project,
@@ -58,7 +88,7 @@ class TaskController extends Controller
         ]);
     }
 
-    public function remove(
+    public function delete(
         TaskService $service, 
         Project $project,
         Task $task,
@@ -74,4 +104,15 @@ class TaskController extends Controller
             "message" => "User removed from task successfullu"
         ]);
     }
+
+    public function assignedTasks(TaskService $service, Request $request)
+    {
+        $user = $request->user();
+        $tasks = $service->getAssignedTasks($user);
+
+        return response()->json([
+            'tasks' => $tasks,
+        ]);
+    }
+    
 }

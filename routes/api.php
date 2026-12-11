@@ -40,8 +40,12 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
 
     Route::post('/projects/{project}/task', [TaskController::class, 'store']);
+    Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'index']);
+    Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show']);
     Route::post('/projects/{project}/tasks/{task}', [TaskController::class, 'assign']);
-    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'remove']);
+    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'delete']);
+
+    Route::get('/my-tasks', [TaskController::class, 'assignedTasks']);
 
     Route::post('/logout', [LoginController::class, 'logout']);
 });
