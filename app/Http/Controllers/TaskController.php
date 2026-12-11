@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\AssignTaskRequest;
 use App\Http\Requests\CreateTaskRequest;
+use App\Http\Requests\RemoveUserFromTaskRequest;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -54,6 +55,23 @@ class TaskController extends Controller
         return response()->json([
             'message' => 'Task assigned successfully',
             'task' => $assignedTask,
+        ]);
+    }
+
+    public function remove(
+        TaskService $service, 
+        Project $project,
+        Task $task,
+        RemoveUserFromTaskRequest $request
+    ){
+        Gate::authorize("access-project", $project);
+
+        $user = User::where('email', $request->validated('email'))->firstOrFail();
+
+        $service->removeMember($task, $user);
+
+        return response()->json([
+            "message" => "User removed from task successfullu"
         ]);
     }
 }

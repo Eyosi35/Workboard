@@ -75,7 +75,6 @@ class OrganizationService
             ]);
         }
 
-
         if ($membership->pivot->role === 'admin') {
             throw ValidationException::withMessages([
                 'role' => ['An organization admin cannot be demoted through this endpoint.'],

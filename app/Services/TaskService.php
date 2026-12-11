@@ -66,4 +66,23 @@ class TaskService
             ]);
         });
     }
+
+    public function removeMember(Task $task, User $user){
+        return DB::transaction(function () use ($task, $user){
+            $checkInvolvment = $task->project->users()
+                ->where("users.id", $user->id)
+                ->exists();
+            
+            if(!$checkInvolvment){
+                throw ValidationException::withMessages([
+                        "user" => "user not found in the task"
+                ]);
+            }
+
+            $task->assigned_to = null;
+            $task->save();
+
+            return $task->refresh();
+        });
+    }
 }
