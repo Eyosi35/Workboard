@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssignTaskRequest;
 use App\Http\Requests\CreateTaskRequest;
 use App\Http\Requests\RemoveUserFromTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
@@ -112,6 +113,24 @@ class TaskController extends Controller
 
         return response()->json([
             'tasks' => $tasks,
+        ]);
+    }
+
+    public function update(
+        TaskService $service, 
+        Project $project,
+        Task $task,  
+        UpdateTaskRequest $request  
+    ){
+        Gate::authorize("access-project", $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        $validated = $request->validated();
+        $updatedTask = $service->updateTask($task, $project, $validated);
+    
+        return response()->json([
+            'message' => "Task updated Successfully",
+            'task' => $updatedTask
         ]);
     }
     

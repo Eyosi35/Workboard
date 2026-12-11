@@ -110,4 +110,31 @@ class TaskService
             return $task->refresh();
         });
     }
+
+    public function updateTask(Task $task, Project $project, array $data){
+        return DB::transaction(function () use ($task, $project, $data){
+            
+            if($task->project->id !== $project->id){
+                throw ValidationException::withMessages([
+                    'task' => "task does not belong to the project"
+                ]);
+            }
+
+            if (isset($data['assigned_to'])) {
+                $isMember = $project->users()
+                    ->where('users.id', $data['assigned_to'])
+                    ->exists();
+
+                if (!$isMember) {
+                    throw ValidationException::withMessages([
+                        'assigned_to' => ['This user is not a member of the project.']
+                    ]);
+                }
+            }
+
+            $task->update($data);
+            return $task;
+        });
+    }
 }
+
