@@ -133,5 +133,20 @@ class TaskController extends Controller
             'task' => $updatedTask
         ]);
     }
+
+    public function deleteTask(
+        Project $project,    
+        Task $task,
+        TaskService $service    
+    ){
+        Gate::authorize("access-project", $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        $service->deleteTask($task, $project);
+
+        return response()->json([
+            'message' => "Task deleted successfully"
+        ]);
+    }
     
 }

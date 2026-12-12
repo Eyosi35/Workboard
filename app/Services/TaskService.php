@@ -136,5 +136,20 @@ class TaskService
             return $task;
         });
     }
+
+    public function deleteTask(Task $task, Project $project){
+        return DB::transaction(function () use ($task, $project){
+            
+            if($task->project->id !== $project->id){
+                throw ValidationException::withMessages([
+                    'task' => "task does not belong to the project"
+                ]);
+            }
+
+            $task->delete();
+
+            return $task;
+        });
+    }
 }
 

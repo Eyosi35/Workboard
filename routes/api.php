@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::post('/projects/{project}/tasks/{task}', [TaskController::class, 'assign']);
     Route::patch('/projects/{project}/tasks/{task}', [TaskController::class, 'update']);
     Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'delete']);
+    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'deleteTask']);
 
     Route::get('/my-tasks', [TaskController::class, 'assignedTasks']);
 
