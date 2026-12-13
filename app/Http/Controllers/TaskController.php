@@ -167,4 +167,21 @@ class TaskController extends Controller
         ]);
     }
     
+    public function submitTask(
+        Project $project,
+        Task $task,
+        TaskService $service,
+        Request $request
+    ){
+        Gate::authorize("access-project", $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        $user = $request->user();
+        $submittedTask = $service->submitForReview($task, $user);
+
+        return response()->json([
+            'message' => 'Task submitted successfully',
+            'task' => $submittedTask
+        ]);
+    }    
 }

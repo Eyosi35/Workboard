@@ -149,6 +149,7 @@ class TaskService
             return $task;
         });
     }
+
     public function startTask(Task $task, User $user){
         return DB::transaction(function () use ($task, $user){           
 
@@ -165,6 +166,28 @@ class TaskService
             }
 
             $task->status = 'in_progress';
+            $task->save();
+
+            return $task;
+        });
+    }
+
+    public function submitForReview(Task $task, User $user){
+        return DB::transaction(function () use ($task, $user){
+
+             if($user->id !== $task->assigned_to){
+                throw ValidationException::withMessages([
+                    'user' => 'You cannot submit this task since you are not assigned to it'
+                ]);
+            }
+
+            if($task->status !== "in_progress"){
+                throw ValidationException::withMessages([
+                    'status' => 'Task is either not started or completed, or already under review'
+                ]);
+            }
+
+            $task->status = 'under_review';
             $task->save();
 
             return $task;
