@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AssignTaskRequest;
 use App\Http\Requests\CreateTaskRequest;
 use App\Http\Requests\RemoveUserFromTaskRequest;
+use App\Http\Requests\TaskSubmissionRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Project;
 use App\Models\Task;
@@ -166,18 +167,22 @@ class TaskController extends Controller
             'task' => $inProgressTask
         ]);
     }
-    
+
     public function submitTask(
         Project $project,
         Task $task,
         TaskService $service,
-        Request $request
+        TaskSubmissionRequest $request
     ){
         Gate::authorize("access-project", $project);
         Gate::authorize('task-belongs-to-project', [$project, $task]);
 
-        $user = $request->user();
-        $submittedTask = $service->submitForReview($task, $user);
+       
+        $submittedTask = $service->submitForReview(
+            $task,
+            $request->user(),
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Task submitted successfully',

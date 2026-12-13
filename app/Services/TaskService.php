@@ -172,8 +172,8 @@ class TaskService
         });
     }
 
-    public function submitForReview(Task $task, User $user){
-        return DB::transaction(function () use ($task, $user){
+    public function submitForReview(Task $task, User $user, array $data){
+        return DB::transaction(function () use ($task, $user, $data){
 
              if($user->id !== $task->assigned_to){
                 throw ValidationException::withMessages([
@@ -187,10 +187,22 @@ class TaskService
                 ]);
             }
 
+            $filePath = null;
+
+            if (isset($data['file'])) {
+                $filePath = $data['file']->store('task-submissions', 'local');
+            }
+
+            $task->submissions()->create([
+                'submitted_by' => $user->id,
+                'file_path' => $filePath,
+                'description' => $data['description'] ?? null,
+            ]);
+
             $task->status = 'under_review';
             $task->save();
 
-            return $task;
+            return $task->load('submissions.submitter:id,name,email');
         });
     }
 }
