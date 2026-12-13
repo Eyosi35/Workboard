@@ -1,82 +1,66 @@
 # WorkBoard
 
-A project and task management REST API built with Laravel. WorkBoard helps organizations manage members, organize projects, assign tasks, and track work progress.
+WorkBoard is a project and task management REST API built with Laravel. It helps organizations manage members, projects, tasks, assignments, and employee work submissions.
 
 ## Tech Stack
 
 - PHP
-- Laravel
+- Laravel 13
 - PostgreSQL
 - Laravel Sanctum
 - Pest
+- Postman
 
 ## Implemented Features
 
-- **Authentication:** User registration, login, and logout using Laravel Sanctum.
-- **Organization Management:** Organization creation, member management, and role assignment.
-- **Project Management:** Project CRUD, member management, and bulk member assignment.
-- **Task Management:**
-  - Create and view tasks.
-  - View all tasks within a project.
-  - View individual task details.
-  - Assign and unassign users.
-  - View tasks assigned to the authenticated user.
-  - Update task details (implementation in progress).
-- **Authorization:** Gates and project-level access control.
+### 1. Authentication
+- User registration and login
+- Logout using Laravel Sanctum
+- Token-based authentication
 
-## What's Next
+### 2. Organization Management
+- Create organizations
+- Automatically assign the creator as organization admin
+- View organization members
+- Add, update, and remove members
+- Organization-based roles
 
-- Complete and test task updates.
-- Implement task deletion.
-- Implement task status workflow:
-  - Pending
-  - In Progress
-  - Under Review
-  - Completed
-- Implement task submission, approval, and rejection.
-- Add task comments and discussion history.
-- Write feature and authorization tests.
-- Refine error handling and API consistency.
+### 3. Project Management
+- Create, view, update, and delete projects
+- View organization projects
+- Add and remove project members
+- Bulk add multiple project members
+- Role-based project access
+- Project membership validation
 
-## Getting Started
+### 4. Task Management
+- Create tasks
+- View all tasks within a project
+- View individual task details
+- Assign and unassign users
+- View tasks assigned to the authenticated user
+- Update and delete tasks (implementation completed; further testing and refinement ongoing)
 
-Clone the repository:
+### 5. Task Workflow
+Implemented task status transitions:
 
-```bash
-git clone https://github.com/Eyosi35/Workboard.git
-cd Workboard
-```
+- `pending` → `in_progress`
+- `in_progress` → `under_review`
 
-Install dependencies:
+Current workflow rules:
+- Only the assigned employee can start a task.
+- Only the assigned employee can submit a task for review.
+- Tasks cannot be started or submitted when their current status does not allow the transition.
 
-```bash
-composer install
-```
+### 6. Task Submissions and File Uploads
+- Employees can submit completed work for review.
+- Optional file attachments.
+- Optional submission descriptions.
+- Store uploaded files using Laravel's private local storage.
+- Save file paths and submission details in PostgreSQL.
+- Preserve multiple submissions per task.
 
-Configure the environment:
 
-```bash
-cp .env.example .env
-php artisan key:generate
-```
+## Current Focus
 
-Configure your PostgreSQL database in `.env`, then run:
-
-```bash
-php artisan migrate
-php artisan serve
-```
-
-## Running Tests
-
-```bash
-php artisan test
-```
-
-## Project Status
-
-WorkBoard is an ongoing backend learning project focused on practical Laravel development, REST API design, database relationships, authorization, and maintainable application architecture.
-
----
-
-**Built with Laravel by [Eyosi35](https://github.com/Eyosi35).**
+Building a practical project management API while learning Laravel backend development, service-layer architecture, database relationships, authorization, transactions, and file handling.
