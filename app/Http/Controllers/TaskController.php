@@ -148,5 +148,23 @@ class TaskController extends Controller
             'message' => "Task deleted successfully"
         ]);
     }
+
+    public function startTask(
+        Project $project,
+        Task $task,
+        TaskService $service,
+        Request $request
+    ){
+        Gate::authorize("access-project", $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        $user = $request->user();
+        $inProgressTask = $service->startTask($task,$user);
+
+        return response()->json([
+            'message' => 'Task started successfully',
+            'task' => $inProgressTask
+        ]);
+    }
     
 }

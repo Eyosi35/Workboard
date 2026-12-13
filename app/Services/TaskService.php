@@ -103,7 +103,7 @@ class TaskService
                         "user" => "user not found in the task"
                 ]);
             }
-
+        
             $task->assigned_to = null;
             $task->save();
 
@@ -139,7 +139,6 @@ class TaskService
 
     public function deleteTask(Task $task, Project $project){
         return DB::transaction(function () use ($task, $project){
-            
             if($task->project->id !== $project->id){
                 throw ValidationException::withMessages([
                     'task' => "task does not belong to the project"
@@ -147,6 +146,26 @@ class TaskService
             }
 
             $task->delete();
+            return $task;
+        });
+    }
+    public function startTask(Task $task, User $user){
+        return DB::transaction(function () use ($task, $user){           
+
+            if($user->id !== $task->assigned_to){
+                throw ValidationException::withMessages([
+                    'user' => 'You are not assigned to this task'
+                ]);
+            }
+
+            if($task->status !== "pending"){
+                throw ValidationException::withMessages([
+                    'status' => 'Task is already started'
+                ]);
+            }
+
+            $task->status = 'in_progress';
+            $task->save();
 
             return $task;
         });
