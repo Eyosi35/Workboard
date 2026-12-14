@@ -21,8 +21,12 @@ class TaskSubmission extends Model
         return $this->belongsTo(Task::class);
     }
 
-    public function submitter()
-    {
+    public function submitter(){
         return $this->belongsTo(User::class, 'submitted_by');
     }
+
+    public function reviews(){
+        return $this->hasMany(TaskReview::class, 'task_submission_id');
+    }
+    
 }

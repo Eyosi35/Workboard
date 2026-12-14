@@ -48,7 +48,9 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/project/{project}/tasks/{task}/',[TaskManagementController::class, 'submittedTasks']);
 
     Route::get('/projects/{project}/tasks/pending-review',[TaskReviewController::class, 'index']);
-
+    Route::patch('/projects/{project}/tasks/{task}/submissions/{submission}/approve',[TaskReviewController::class, 'approve']);
+    Route::patch('/projects/{project}/tasks/{task}/submissions/{submission}/reject',[TaskReviewController::class, 'reject']);
+    
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index']);
     Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show']);
     Route::patch('/projects/{project}/tasks/{task}/start', [TaskController::class, 'startTask']);

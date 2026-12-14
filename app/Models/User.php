@@ -50,5 +50,9 @@ class User extends Authenticatable
     public function assignedTasks(){
         return $this->hasMany(Task::class, 'assigned_to');
     }
-    
+
+    public function taskReviews(){
+        return $this->hasMany(TaskReview::class, 'reviewed_by');
+    }
+        
 }

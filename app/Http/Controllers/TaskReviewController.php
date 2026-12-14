@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Services\TaskService;
+use App\Http\Requests\ApproveTaskRequest;
+use App\Http\Requests\RejectTaskRequest;
+use App\Models\Task;
+use App\Models\TaskSubmission;
 use Illuminate\Support\Facades\Gate;
 
 class TaskReviewController extends Controller
@@ -18,4 +22,54 @@ class TaskReviewController extends Controller
             'tasks' => $tasks,
         ]);
     }
+
+    public function approve(
+        Project $project,
+        Task $task,
+        TaskSubmission $submission,
+        ApproveTaskRequest $request,
+        TaskService $service
+    ) {
+        Gate::authorize('manage-tasks', $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        abort_if($submission->task_id !== $task->id, 404);
+
+        $reviewedTask = $service->approveSubmission(
+            $submission,
+            $request->user(),
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Task approved successfully',
+            'task' => $reviewedTask,
+        ]);
+    }
+
+    public function reject(
+        Project $project,
+        Task $task,
+        TaskSubmission $submission,
+        RejectTaskRequest $request,
+        TaskService $service
+    ) {
+        Gate::authorize('manage-tasks', $project);
+        Gate::authorize('task-belongs-to-project', [$project, $task]);
+
+        abort_if($submission->task_id !== $task->id, 404);
+
+        $reviewedTask = $service->rejectSubmission(
+            $submission,
+            $request->user(),
+            $request->validated()
+        );
+
+        return response()->json([
+            'message' => 'Task rejected successfully',
+            'task' => $reviewedTask,
+        ]);
+    }
+
 }
+

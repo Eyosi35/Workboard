@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskReview;
+use App\Models\TaskSubmission;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -220,5 +222,58 @@ class TaskService
         ->get();
         
     }
+
+    public function approveSubmission(TaskSubmission $submission, User $reviewer, array $data)
+    {
+        return DB::transaction(function () use ($submission, $reviewer, $data) {
+
+            $task = $submission->task;
+
+            if ($task->status !== 'under_review') {
+                throw ValidationException::withMessages([
+                    'status' => ['Only tasks under review can be approved.'],
+                ]);
+            }
+
+            TaskReview::create([
+                'task_submission_id' => $submission->id,
+                'reviewed_by' => $reviewer->id,
+                'decision' => 'approved',
+                'feedback' => $data['feedback'] ?? null,
+            ]);
+
+            $task->status = 'completed';
+            $task->save();
+
+            return $task->load('submissions.reviews.reviewer');
+        });
+    }
+
+    public function rejectSubmission(TaskSubmission $submission, User $reviewer, array $data)
+    {
+        return DB::transaction(function () use ($submission, $reviewer, $data) {
+
+            $task = $submission->task;
+
+            if ($task->status !== 'under_review') {
+                throw ValidationException::withMessages([
+                    'status' => ['Only tasks under review can be rejected.'],
+                ]);
+            }
+
+            TaskReview::create([
+                'task_submission_id' => $submission->id,
+                'reviewed_by' => $reviewer->id,
+                'decision' => 'rejected',
+                'feedback' => $data['feedback'],
+            ]);
+
+            $task->status = 'in_progress';
+            $task->save();
+
+            return $task->load('submissions.reviews.reviewer');
+        });
+    }
+
 }
 

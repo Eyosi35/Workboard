@@ -104,9 +104,5 @@ class TaskManagementController extends Controller
         return response()->json([
             'message' => "Task deleted successfully"
         ]);
-    }    
-
-    public function submittedTasks(){
-        
-    }
+    }       
 }
