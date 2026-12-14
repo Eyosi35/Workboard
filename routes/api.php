@@ -5,6 +5,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskManagementController;
 use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Image\Transformations\Rotate;
@@ -35,17 +36,16 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/projects/{project}', [ProjectController::class, 'show'] );
     Route::get('/projects/{project}/members',[ProjectController::class, 'projectMembers']);
     Route::delete('/projects/{project}/members', [ProjectController::class, 'removeMember']);
-    Route::patch('/projects/{project}/members');
     Route::patch('/projects/{project}', [ProjectController::class, 'updateProject']);
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
 
-    Route::post('/projects/{project}/task', [TaskController::class, 'store']);
-    Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'index']);
+    Route::post('/projects/{project}/tasks', [TaskManagementController::class, 'store']);    
+    Route::post('/projects/{project}/tasks/{task}/assign', [TaskManagementController::class, 'assign']);
+    Route::patch('/projects/{project}/tasks/{task}', [TaskManagementController::class, 'update']);
+    Route::delete('/projects/{project}/tasks/{task}/unassign', [TaskManagementController::class, 'removeMember']);
+    Route::delete('/projects/{project}/tasks/{task}', [TaskManagementController::class, 'deleteTask']);
+    Route::get('/projects/{project}/tasks', [TaskController::class, 'index']);
     Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show']);
-    Route::post('/projects/{project}/tasks/{task}', [TaskController::class, 'assign']);
-    Route::patch('/projects/{project}/tasks/{task}', [TaskController::class, 'update']);
-    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'delete']);
-    Route::delete('/projects/{project}/tasks/{task}', [TaskController::class, 'deleteTask']);
     Route::patch('/projects/{project}/tasks/{task}/start', [TaskController::class, 'startTask']);
     Route::patch('/projects/{project}/tasks/{task}/submit-for-review', [TaskController::class, 'submitTask']);
 
