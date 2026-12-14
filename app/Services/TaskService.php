@@ -205,5 +205,20 @@ class TaskService
             return $task->load('submissions.submitter:id,name,email');
         });
     }
+
+    public function viewSubmittedTasks(
+        Project $project,
+    ){
+        return $project->tasks()
+        ->where('status', 'under_review')
+        ->with([
+            'creator:id,name,email',
+            'assignee:id,name,email',
+            'submissions.submitter:id,name,email',
+        ])
+        ->latest()
+        ->get();
+        
+    }
 }
 

@@ -109,9 +109,7 @@ class AppServiceProvider extends ServiceProvider
                 || $project->created_by === $user->id;
         });
 
-        Gate::define('delete-project', function (
-            User $user,
-            Project $project
+        Gate::define('delete-project', function (User $user,Project $project
         ) {
             $membership = $user->organizations()
                 ->where('organizations.id', $project->organization_id)
@@ -125,12 +123,16 @@ class AppServiceProvider extends ServiceProvider
                 || $project->created_by === $user->id;
         });
 
-        Gate::define('task-belongs-to-project', function (
-            User $user,
-            Project $project,
-            Task $task
+        Gate::define('task-belongs-to-project', function (User $user,Project $project,Task $task
         ) {
             return $task->project_id === $project->id;
+        });
+
+        Gate::define('manage-tasks', function (User $user, Project $project) {
+            return $user->organizations()
+                ->where('organizations.id', $project->organization_id)
+                ->wherePivotIn('role', ['admin', 'manager'])
+                ->exists();
         });
     }
 }

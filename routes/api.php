@@ -6,6 +6,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskManagementController;
+use App\Http\Controllers\TaskReviewController;
 use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Image\Transformations\Rotate;
@@ -40,10 +41,14 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy']);
 
     Route::post('/projects/{project}/tasks', [TaskManagementController::class, 'store']);    
-    Route::post('/projects/{project}/tasks/{task}/assign', [TaskManagementController::class, 'assign']);
     Route::patch('/projects/{project}/tasks/{task}', [TaskManagementController::class, 'update']);
-    Route::delete('/projects/{project}/tasks/{task}/unassign', [TaskManagementController::class, 'removeMember']);
+    Route::post('/projects/{project}/tasks/{task}/assign', [TaskManagementController::class, 'assign']);
     Route::delete('/projects/{project}/tasks/{task}', [TaskManagementController::class, 'deleteTask']);
+    Route::delete('/projects/{project}/tasks/{task}/unassign', [TaskManagementController::class, 'removeMember']);
+    Route::get('/project/{project}/tasks/{task}/',[TaskManagementController::class, 'submittedTasks']);
+
+    Route::get('/projects/{project}/tasks/pending-review',[TaskReviewController::class, 'index']);
+
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index']);
     Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show']);
     Route::patch('/projects/{project}/tasks/{task}/start', [TaskController::class, 'startTask']);

@@ -21,7 +21,7 @@ class TaskManagementController extends Controller
         TaskService $service
     ) {
         
-        Gate::authorize('access-project', $project);
+        Gate::authorize('manage-tasks', $project);
         $validated = $request->validated();
 
         $user = $request->user();
@@ -44,7 +44,7 @@ class TaskManagementController extends Controller
         Task $task,
         TaskService $service
     ) {
-        Gate::authorize('access-project', $project);
+        Gate::authorize('manage-tasks', $project);
         Gate::authorize('task-belongs-to-project', [$project,$task]);
 
         $user = User::where('email', $request->validated('email'))->firstOrFail();
@@ -62,7 +62,7 @@ class TaskManagementController extends Controller
         Task $task,
         RemoveUserFromTaskRequest $request
     ){
-        Gate::authorize("access-project", $project);
+        Gate::authorize('manage-tasks', $project);
 
         $user = User::where('email', $request->validated('email'))->firstOrFail();
 
@@ -79,7 +79,7 @@ class TaskManagementController extends Controller
         Task $task,  
         UpdateTaskRequest $request  
     ){
-        Gate::authorize("access-project", $project);
+        Gate::authorize('manage-tasks', $project);
         Gate::authorize('task-belongs-to-project', [$project, $task]);
 
         $validated = $request->validated();
@@ -96,7 +96,7 @@ class TaskManagementController extends Controller
         Task $task,
         TaskService $service    
     ){
-        Gate::authorize("access-project", $project);
+        Gate::authorize('manage-tasks', $project);
         Gate::authorize('task-belongs-to-project', [$project, $task]);
 
         $service->deleteTask($task, $project);
@@ -105,4 +105,8 @@ class TaskManagementController extends Controller
             'message' => "Task deleted successfully"
         ]);
     }    
+
+    public function submittedTasks(){
+        
+    }
 }
