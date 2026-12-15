@@ -62,6 +62,8 @@ Route::middleware('auth:sanctum')->group(function (){
 
     Route::get('/projects/{project}/tasks/{task}/comments',[CommentController::class, 'index']);
     Route::post('/projects/{project}/tasks/{task}/comments',[CommentController::class, 'store']);
+    Route::patch('/projects/{project}/tasks/{task}/comments/{comment}',[CommentController::class, 'update']);
+    Route::delete('/projects/{project}/tasks/{task}/comments/{comment}',[CommentController::class, 'destroy']);
 
     Route::post('/logout', [LoginController::class, 'logout']);
 });
