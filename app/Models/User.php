@@ -54,5 +54,10 @@ class User extends Authenticatable
     public function taskReviews(){
         return $this->hasMany(TaskReview::class, 'reviewed_by');
     }
-        
+
+    public function taskActivities()
+    {
+        return $this->hasMany(TaskActivity::class);
+    }
+            
 }

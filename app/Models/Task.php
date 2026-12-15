@@ -50,4 +50,9 @@ class Task extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function activities()
+    {
+        return $this->hasMany(TaskActivity::class);
+    }
 }
