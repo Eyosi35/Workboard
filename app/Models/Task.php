@@ -45,4 +45,9 @@ class Task extends Model
     public function submissions(){
         return $this->hasMany(TaskSubmission::class);
     }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
 }

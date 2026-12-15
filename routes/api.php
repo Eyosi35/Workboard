@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProjectController;
@@ -57,6 +58,10 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::patch('/projects/{project}/tasks/{task}/submit-for-review', [TaskController::class, 'submitTask']);
 
     Route::get('/my-tasks', [TaskController::class, 'assignedTasks']);
+
+
+    Route::get('/projects/{project}/tasks/{task}/comments',[CommentController::class, 'index']);
+    Route::post('/projects/{project}/tasks/{task}/comments',[CommentController::class, 'store']);
 
     Route::post('/logout', [LoginController::class, 'logout']);
 });
