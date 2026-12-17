@@ -11,10 +11,24 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class TaskService
-{   
-    public function getAssignedTasks(User $user){
+{
+    private function loadTaskRelations(Task $task): Task
+    {
+        return $task->load([
+            'creator:id,name,email',
+            'assignee:id,name,email',
+            'submissions.submitter:id,name,email',
+            'submissions.reviews.reviewer:id,name,email',
+        ]);
+    }
+
+    public function getAssignedTasks(User $user)
+    {
         return $user->assignedTasks()
-            ->with('creator:id,name,email', 'project:id,name')
+            ->with([
+                'creator:id,name,email',
+                'project:id,name',
+            ])
             ->latest()
             ->get();
     }
@@ -30,16 +44,18 @@ class TaskService
             ->get();
     }
 
-    public function getTaskDetail(Task $task){
-        return $task->load([
-            'creator:id,name,email',
-            'assignee:id,name,email',
-        ]);
+    public function getTaskDetail(Task $task)
+    {
+        return $this->loadTaskRelations($task);
     }
 
-    public function createTask(Project $project,User $user,array $data
+    public function createTask(
+        Project $project,
+        User $user,
+        array $data
     ): Task {
-        return DB::transaction(function () use ($project,$user,$data){
+        return DB::transaction(function () use ($project, $user, $data) {
+
             $assigneeId = $data['assigned_to'] ?? null;
 
             if ($assigneeId !== null) {
@@ -50,7 +66,7 @@ class TaskService
                 if (!$isProjectMember) {
                     throw ValidationException::withMessages([
                         'assigned_to' => [
-                            'The selected user is not a member of this project.'
+                            'The selected user is not a member of this project.',
                         ],
                     ]);
                 }
@@ -65,60 +81,64 @@ class TaskService
                 'due_date' => $data['due_date'] ?? null,
             ]);
 
-            return $task->load([
-                'creator:id,name,email',
-                'assignee:id,name,email',
-            ]);
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function assignTask(Task $task, User $user){
-        return DB::transaction(function () use ($task, $user){
-            $user_belongs_to_project = $task->project->users()
+    public function assignTask(Task $task, User $user): Task
+    {
+        return DB::transaction(function () use ($task, $user) {
+
+            $userBelongsToProject = $task->project->users()
                 ->where('users.id', $user->id)
                 ->exists();
-            
-            if(!$user_belongs_to_project){
+
+            if (!$userBelongsToProject) {
                 throw ValidationException::withMessages([
-                    "assigned_to" => 'User does not belong to the project'
+                    'email' => [
+                        'User does not belong to this project.',
+                    ],
                 ]);
             }
 
             $task->assigned_to = $user->id;
             $task->save();
 
-            return $task->load([
-                'creator:id,name,email',
-                'assignee:id,name,email',
-            ]);
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function removeMember(Task $task, User $user){
-        return DB::transaction(function () use ($task, $user){
-            $checkInvolvment = $task->project->users()
-                ->where("users.id", $user->id)
-                ->exists();
-            
-            if(!$checkInvolvment){
+    public function removeMember(Task $task, User $user): Task
+    {
+        return DB::transaction(function () use ($task, $user) {
+
+            if ($task->assigned_to !== $user->id) {
                 throw ValidationException::withMessages([
-                        "user" => "user not found in the task"
+                    'email' => [
+                        'This user is not assigned to this task.',
+                    ],
                 ]);
             }
-        
+
             $task->assigned_to = null;
             $task->save();
 
-            return $task->refresh();
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function updateTask(Task $task, Project $project, array $data){
-        return DB::transaction(function () use ($task, $project, $data){
-            
-            if($task->project->id !== $project->id){
+    public function updateTask(
+        Task $task,
+        Project $project,
+        array $data
+    ): Task {
+        return DB::transaction(function () use ($task, $project, $data) {
+
+            if ($task->project_id !== $project->id) {
                 throw ValidationException::withMessages([
-                    'task' => "task does not belong to the project"
+                    'task' => [
+                        'Task does not belong to this project.',
+                    ],
                 ]);
             }
 
@@ -129,70 +149,94 @@ class TaskService
 
                 if (!$isMember) {
                     throw ValidationException::withMessages([
-                        'assigned_to' => ['This user is not a member of the project.']
+                        'assigned_to' => [
+                            'This user is not a member of the project.',
+                        ],
                     ]);
                 }
             }
 
             $task->update($data);
-            return $task;
+
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function deleteTask(Task $task, Project $project){
-        return DB::transaction(function () use ($task, $project){
-            if($task->project->id !== $project->id){
+    public function deleteTask(Task $task, Project $project): Task
+    {
+        return DB::transaction(function () use ($task, $project) {
+
+            if ($task->project_id !== $project->id) {
                 throw ValidationException::withMessages([
-                    'task' => "task does not belong to the project"
+                    'task' => [
+                        'Task does not belong to this project.',
+                    ],
                 ]);
             }
 
             $task->delete();
+
             return $task;
         });
     }
 
-    public function startTask(Task $task, User $user){
-        return DB::transaction(function () use ($task, $user){           
+    public function startTask(Task $task, User $user): Task
+    {
+        return DB::transaction(function () use ($task, $user) {
 
-            if($user->id !== $task->assigned_to){
+            if ($user->id !== $task->assigned_to) {
                 throw ValidationException::withMessages([
-                    'user' => 'You are not assigned to this task'
+                    'user' => [
+                        'You are not assigned to this task.',
+                    ],
                 ]);
             }
 
-            if($task->status !== "pending"){
+            if ($task->status !== 'pending') {
                 throw ValidationException::withMessages([
-                    'status' => 'Task is already started'
+                    'status' => [
+                        'Only pending tasks can be started.',
+                    ],
                 ]);
             }
 
             $task->status = 'in_progress';
             $task->save();
 
-            return $task;
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function submitForReview(Task $task, User $user, array $data){
-        return DB::transaction(function () use ($task, $user, $data){
+    public function submitForReview(
+        Task $task,
+        User $user,
+        array $data
+    ): Task {
+        return DB::transaction(function () use ($task, $user, $data) {
 
-             if($user->id !== $task->assigned_to){
+            if ($user->id !== $task->assigned_to) {
                 throw ValidationException::withMessages([
-                    'user' => 'You cannot submit this task since you are not assigned to it'
+                    'user' => [
+                        'You cannot submit this task because you are not assigned to it.',
+                    ],
                 ]);
             }
 
-            if($task->status !== "in_progress"){
+            if ($task->status !== 'in_progress') {
                 throw ValidationException::withMessages([
-                    'status' => 'Task is either not started or completed, or already under review'
+                    'status' => [
+                        'Only tasks in progress can be submitted for review.',
+                    ],
                 ]);
             }
 
             $filePath = null;
 
             if (isset($data['file'])) {
-                $filePath = $data['file']->store('task-submissions', 'local');
+                $filePath = $data['file']->store(
+                    'task-submissions',
+                    'local'
+                );
             }
 
             $task->submissions()->create([
@@ -204,34 +248,52 @@ class TaskService
             $task->status = 'under_review';
             $task->save();
 
-            return $task->load('submissions.submitter:id,name,email');
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function viewSubmittedTasks(
-        Project $project,
-    ){
+    public function viewSubmittedTasks(Project $project)
+    {
         return $project->tasks()
-        ->where('status', 'under_review')
-        ->with([
-            'creator:id,name,email',
-            'assignee:id,name,email',
-            'submissions.submitter:id,name,email',
-        ])
-        ->latest()
-        ->get();
-        
+            ->where('status', 'under_review')
+            ->with([
+                'creator:id,name,email',
+                'assignee:id,name,email',
+                'submissions.submitter:id,name,email',
+                'submissions.reviews.reviewer:id,name,email',
+            ])
+            ->latest()
+            ->get();
     }
 
-    public function approveSubmission(TaskSubmission $submission, User $reviewer, array $data)
-    {
+    public function approveSubmission(
+        TaskSubmission $submission,
+        User $reviewer,
+        array $data
+    ): Task {
         return DB::transaction(function () use ($submission, $reviewer, $data) {
 
-            $task = $submission->task;
+            $task = Task::whereKey($submission->task_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $submission = TaskSubmission::whereKey($submission->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($task->status !== 'under_review') {
                 throw ValidationException::withMessages([
-                    'status' => ['Only tasks under review can be approved.'],
+                    'status' => [
+                        'Only tasks under review can be approved.',
+                    ],
+                ]);
+            }
+
+            if ($submission->reviews()->exists()) {
+                throw ValidationException::withMessages([
+                    'submission' => [
+                        'This submission has already been reviewed.',
+                    ],
                 ]);
             }
 
@@ -245,19 +307,38 @@ class TaskService
             $task->status = 'completed';
             $task->save();
 
-            return $task->load('submissions.reviews.reviewer');
+            return $this->loadTaskRelations($task);
         });
     }
 
-    public function rejectSubmission(TaskSubmission $submission, User $reviewer, array $data)
-    {
+    public function rejectSubmission(
+        TaskSubmission $submission,
+        User $reviewer,
+        array $data
+    ): Task {
         return DB::transaction(function () use ($submission, $reviewer, $data) {
 
-            $task = $submission->task;
+            $task = Task::whereKey($submission->task_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $submission = TaskSubmission::whereKey($submission->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
             if ($task->status !== 'under_review') {
                 throw ValidationException::withMessages([
-                    'status' => ['Only tasks under review can be rejected.'],
+                    'status' => [
+                        'Only tasks under review can be rejected.',
+                    ],
+                ]);
+            }
+
+            if ($submission->reviews()->exists()) {
+                throw ValidationException::withMessages([
+                    'submission' => [
+                        'This submission has already been reviewed.',
+                    ],
                 ]);
             }
 
@@ -271,9 +352,7 @@ class TaskService
             $task->status = 'in_progress';
             $task->save();
 
-            return $task->load('submissions.reviews.reviewer');
+            return $this->loadTaskRelations($task);
         });
     }
-
 }
-

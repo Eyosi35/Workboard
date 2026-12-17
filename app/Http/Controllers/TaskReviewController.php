@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
-use App\Services\TaskService;
 use App\Http\Requests\ApproveTaskRequest;
 use App\Http\Requests\RejectTaskRequest;
+use App\Http\Resources\TaskResource;
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskSubmission;
+use App\Services\TaskService;
 use Illuminate\Support\Facades\Gate;
 
 class TaskReviewController extends Controller
@@ -15,11 +16,12 @@ class TaskReviewController extends Controller
     public function index(Project $project, TaskService $service)
     {
         Gate::authorize('manage-tasks', $project);
+
         $tasks = $service->viewSubmittedTasks($project);
 
         return response()->json([
             'message' => 'Tasks pending review retrieved successfully',
-            'tasks' => $tasks,
+            'tasks' => TaskResource::collection($tasks),
         ]);
     }
 
@@ -43,7 +45,7 @@ class TaskReviewController extends Controller
 
         return response()->json([
             'message' => 'Task approved successfully',
-            'task' => $reviewedTask,
+            'task' => new TaskResource($reviewedTask),
         ]);
     }
 
@@ -67,9 +69,7 @@ class TaskReviewController extends Controller
 
         return response()->json([
             'message' => 'Task rejected successfully',
-            'task' => $reviewedTask,
+            'task' => new TaskResource($reviewedTask),
         ]);
     }
-
 }
-

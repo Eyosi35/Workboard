@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AddOrganizationMemberRequest;
 use App\Http\Requests\StoreOrganizationRequest;
 use App\Http\Requests\UpdateOrganizationMemberRoleRequest;
+use App\Http\Resources\OrganizationResource;
+use App\Http\Resources\UserResource;
 use App\Models\Organization;
 use App\Models\User;
 use App\Services\OrganizationService;
@@ -17,9 +19,9 @@ class OrganizationController extends Controller
     public function index(Request $request){
         $user = $request->user();
 
-        $organization = $user->organizations()->get();
+        $organizations = $user->organizations()->get();
         return response()->json([
-            'organization' => $organization
+            'organization' => OrganizationResource::collection($organizations)
         ]);
     }
 
@@ -35,7 +37,7 @@ class OrganizationController extends Controller
 
         return response()->json([
             'message' => 'Organization created successfully',
-            'organization' => $organization
+            'organization' => new OrganizationResource($organization)
         ], 201);
     }
 
@@ -65,10 +67,10 @@ class OrganizationController extends Controller
     public function members(Organization $organization){
         Gate::authorize('view-organization-members', $organization);
         
-        $user = $organization->users()->get();
+        $users = $organization->users()->get();
 
         return response()->json([
-            'members' => $user
+            'members' => UserResource::collection($users)
         ]);
     }
 
@@ -86,7 +88,7 @@ class OrganizationController extends Controller
 
         return response()->json([
             'message' => 'Role changed Successfylly',
-            'updated_employee_info' => $updatedEmployee
+            'updated_employee_info' => new UserResource($updatedEmployee)
         ]);
     }
 

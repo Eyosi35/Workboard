@@ -14,7 +14,7 @@ class AssignTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assigned_to' => ['required', 'uuid', 'exists:users,id'],
-        ];
+            'email' => ['required','email','exists:users,email'],
+            ];
     }
 }

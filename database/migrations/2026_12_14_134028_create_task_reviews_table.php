@@ -23,7 +23,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             
             $table->enum('decision', ['approved','rejected']);
-            $table->string('feedback')->nullable();
+            $table->string('feedback');
 
             $table->timestamps();
         });

@@ -16,8 +16,7 @@ class UpdateTaskRequest extends FormRequest
         return [
             'title' => ['sometimes', 'string', 'max:150'],
             'description' => ['sometimes', 'nullable', 'string'],
-            'assigned_to' => ['sometimes','uuid','exists:users,id',],
-            'due_date' => ['sometimes','date','after_or_equal:today',],
+            'due_date' => ['sometimes', 'nullable', 'date', 'after_or_equal:today'],
         ];
     }
 }
