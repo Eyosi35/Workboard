@@ -145,6 +145,14 @@ class TaskService
             $task->assigned_to = null;
             $task->save();
 
+            $this->activityService->log(
+                $task,
+                $user,
+                'unassigned',
+                "User {$user->name} was unassigned from the task.",
+                ['unassigned_user_id' => $user->id]
+            );
+
             return $this->loadTaskRelations($task);
         });
     }
@@ -152,9 +160,10 @@ class TaskService
     public function updateTask(
         Task $task,
         Project $project,
-        array $data
+        array $data,
+        User $user
     ): Task {
-        return DB::transaction(function () use ($task, $project, $data) {
+        return DB::transaction(function () use ($task, $project, $data, $user) {
 
             if ($task->project_id !== $project->id) {
                 throw ValidationException::withMessages([
@@ -179,6 +188,14 @@ class TaskService
             }
 
             $task->update($data);
+
+            $this->activityService->log(
+                $task,
+                $user,
+                'updated',
+                'Task details were updated.',
+                ['changes' => $task->getChanges()]
+            );
 
             return $this->loadTaskRelations($task);
         });
@@ -225,6 +242,13 @@ class TaskService
             $task->status = 'in_progress';
             $task->save();
 
+            $this->activityService->log(
+                $task,
+                $user,
+                'started',
+                'Task was started.'
+            );
+
             return $this->loadTaskRelations($task);
         });
     }
@@ -261,7 +285,7 @@ class TaskService
                 );
             }
 
-            $task->submissions()->create([
+            $submission = $task->submissions()->create([
                 'submitted_by' => $user->id,
                 'file_path' => $filePath,
                 'description' => $data['description'] ?? null,
@@ -269,6 +293,14 @@ class TaskService
 
             $task->status = 'under_review';
             $task->save();
+
+            $this->activityService->log(
+                $task,
+                $user,
+                'submitted',
+                'Task was submitted for review.',
+                ['submission_id' => $submission->id]
+            );
 
             return $this->loadTaskRelations($task);
         });
@@ -329,6 +361,17 @@ class TaskService
             $task->status = 'completed';
             $task->save();
 
+            $this->activityService->log(
+                $task,
+                $reviewer,
+                'approved',
+                'Task submission was approved.',
+                [
+                    'submission_id' => $submission->id,
+                    'feedback' => $data['feedback'] ?? null,
+                ]
+            );
+
             return $this->loadTaskRelations($task);
         });
     }
@@ -374,9 +417,18 @@ class TaskService
             $task->status = 'in_progress';
             $task->save();
 
+            $this->activityService->log(
+                $task,
+                $reviewer,
+                'rejected',
+                'Task submission was rejected.',
+                [
+                    'submission_id' => $submission->id,
+                    'feedback' => $data['feedback'],
+                ]
+            );
+
             return $this->loadTaskRelations($task);
         });
     }
-
-    
 }
