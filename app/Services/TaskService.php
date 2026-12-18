@@ -12,6 +12,13 @@ use Illuminate\Validation\ValidationException;
 
 class TaskService
 {
+    protected ActivityService $activityService;
+
+    public function __construct(ActivityService $activityService)
+    {
+        $this->activityService = $activityService;
+    }
+
     private function loadTaskRelations(Task $task): Task
     {
         return $task->load([
@@ -81,6 +88,13 @@ class TaskService
                 'due_date' => $data['due_date'] ?? null,
             ]);
 
+            $this->activityService->log(
+                $task,
+                $user,
+                'created',
+                'Task was created.'
+            );
+
             return $this->loadTaskRelations($task);
         });
     }
@@ -103,6 +117,14 @@ class TaskService
 
             $task->assigned_to = $user->id;
             $task->save();
+
+            $this->activityService->log(
+                $task,
+                $user,
+                'assigned',
+                "Task was assigned to {$user->name}.",
+                ['assigned_user_id' => $user->id]
+            );
 
             return $this->loadTaskRelations($task);
         });
@@ -355,4 +377,6 @@ class TaskService
             return $this->loadTaskRelations($task);
         });
     }
+
+    
 }
