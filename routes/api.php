@@ -5,6 +5,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\TaskActivityController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskManagementController;
 use App\Http\Controllers\TaskReviewController;
@@ -56,6 +57,9 @@ Route::middleware('auth:sanctum')->group(function (){
     Route::get('/projects/{project}/tasks/{task}', [TaskController::class, 'show']);
     Route::patch('/projects/{project}/tasks/{task}/start', [TaskController::class, 'startTask']);
     Route::patch('/projects/{project}/tasks/{task}/submit-for-review', [TaskController::class, 'submitTask']);
+
+
+    Route::get('/projects/{project}/tasks/{task}/activities',[TaskActivityController::class, 'index']);
 
     Route::get('/my-tasks', [TaskController::class, 'assignedTasks']);
 
