@@ -120,7 +120,7 @@ class ProjectController extends Controller
         ProjectService $service,
         Project $project
     ){
-        Gate::authorize('manage-project-members/project', $project);
+        Gate::authorize('manage-project-members', $project);
         $validated = $request->validated();
 
         $actor = $request->user();
