@@ -29,6 +29,13 @@ class TaskResource extends JsonResource
                 $this->whenLoaded('submissions')
             ),
 
+            'project' => $this->whenLoaded('project', function () {
+                return [
+                    'id' => $this->project->id,
+                    'name' => $this->project->name,
+                ];
+            }),
+
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

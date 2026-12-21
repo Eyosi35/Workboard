@@ -43,20 +43,25 @@ class ProjectService
     public function getOrganizationProject(
         User $user,
         Organization $organization
-    ){
+    ) {
         $role = $user->organizations()
             ->where('organizations.id', $organization->id)
             ->first()
             ->pivot->role;
 
+        $query = $organization->projects()
+            ->with([
+                'organization:id,name',
+                'creator:id,name,email',
+            ]);
+
         if ($role === 'admin') {
-            return $organization->projects()->get();
+            return $query->get();
         }
 
-        return $organization->projects()
-            ->whereHas('users', function ($query) use ($user) {
-                $query->where('users.id', $user->id);
-            })->get();
+        return $query->whereHas('users', function ($query) use ($user) {
+            $query->where('users.id', $user->id);
+        })->get();
     }
 
     public function getProjectDetails(Project $project)
@@ -200,13 +205,16 @@ class ProjectService
     }
 
     public function updateProject(Project $project, array $data){
-        return DB::transaction(function () use ($project, $data){
+        return DB::transaction(function () use ($project, $data) {
 
             $project->update($data);
 
-            return $project->refresh();
+            return $project->fresh([
+                'organization:id,name',
+                'creator:id,name,email',
+            ]);
         });
-    }   
+    } 
 
     public function deleteProject(Project $project): bool{
         return DB::transaction(function () use ($project) {

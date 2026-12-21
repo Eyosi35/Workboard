@@ -15,13 +15,9 @@ class TaskActivityResource extends JsonResource
             'description' => $this->description,
             'properties' => $this->properties,
 
-            'user' => $this->whenLoaded('user', function () {
-                return $this->user ? [
-                    'id' => $this->user->id,
-                    'name' => $this->user->name,
-                    'email' => $this->user->email,
-                ] : null;
-            }),
+            'user' => UserResource::make(
+                $this->whenLoaded('user')
+            ),
 
             'created_at' => $this->created_at,
         ];

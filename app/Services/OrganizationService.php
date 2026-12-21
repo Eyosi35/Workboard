@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -31,7 +30,7 @@ class OrganizationService
                 'joined_at' => now(),
             ]);
 
-            return $organization;
+            $organization->load('creator:id,name,email');
         });
     }
 

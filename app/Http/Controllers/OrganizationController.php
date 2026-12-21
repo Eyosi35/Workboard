@@ -19,7 +19,11 @@ class OrganizationController extends Controller
     public function index(Request $request){
         $user = $request->user();
 
-        $organizations = $user->organizations()->get();
+        $organizations = $user->organizations()
+            ->with('creator:id,name,email')
+            ->latest()
+            ->get();
+
         return response()->json([
             'organization' => OrganizationResource::collection($organizations)
         ]);

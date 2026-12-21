@@ -9,7 +9,7 @@ use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
-use App\Models\User;
+use App\Http\Resources\ProjectResource;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,9 +27,7 @@ class ProjectController extends Controller
 
         $projects = $service->getOrganizationProject($user, $organization);
 
-        return response()->json([
-            'projects' => $projects
-        ]);
+        return ProjectResource::collection($projects);
     }
 
     public function show(
@@ -41,7 +39,7 @@ class ProjectController extends Controller
         $project = $service->getProjectDetails($project);
 
         return response()->json([
-            'project' => $project
+            'project' => new ProjectResource($project)
         ]);
     }
 
@@ -63,7 +61,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'message' => 'Project created successfully',
-            'project' => $project
+            'project' => new ProjectResource($project)
         ]);
     }
 
@@ -150,7 +148,7 @@ class ProjectController extends Controller
 
             return response()->json([
                 'message' => 'Project updated successfully',
-                'project' => $updatedProject->fresh()
+                'project' =>  new ProjectResource($updatedProject->fresh())
             ]);
     }
 

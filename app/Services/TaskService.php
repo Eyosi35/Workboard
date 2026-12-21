@@ -22,6 +22,7 @@ class TaskService
     private function loadTaskRelations(Task $task): Task
     {
         return $task->load([
+            'project:id,name',
             'creator:id,name,email',
             'assignee:id,name,email',
             'submissions.submitter:id,name,email',
