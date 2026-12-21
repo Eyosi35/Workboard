@@ -1,7 +1,6 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
-
-    $response->assertStatus(200);
+test('unauthenticated users cannot access the user endpoint', function () {
+    $this->getJson('/api/user')
+        ->assertUnauthorized();
 });

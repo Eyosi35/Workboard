@@ -30,7 +30,7 @@ class OrganizationService
                 'joined_at' => now(),
             ]);
 
-            $organization->load('creator:id,name,email');
+           return $organization->load('creator:id,name,email');
         });
     }
 
@@ -84,7 +84,7 @@ class OrganizationService
             'role' => $role,
         ]);
 
-        return $organization;
+        return $user->refresh();
     }
 
     public function removeMember(Organization $organization, User $user, User $actor){
