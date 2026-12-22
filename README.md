@@ -1,133 +1,159 @@
-# WorkBoard — Project Management API
+# WorkBoard – Project & Task Management API
 
-WorkBoard is a RESTful project management API built with **Laravel**. It helps organizations manage members, organize projects, assign tasks, track progress, and review submitted work.
-
-The project focuses on backend development practices, including authentication, authorization, service-layer architecture, database relationships, and business logic.
+A RESTful project and task management API built with **Laravel 13**, **PHP**, and **PostgreSQL**. WorkBoard helps organizations manage members, projects, tasks, assignments, and task workflows.
 
 ## Tech Stack
 
-- **Backend:** PHP, Laravel
-- **Database:** PostgreSQL
-- **Authentication:** Laravel Sanctum
-- **API Testing:** Postman
-- **Architecture:** Service classes, Form Requests, Eloquent ORM
-- **Authorization:** Laravel Gates
-- **Identifiers:** UUIDs
+- PHP 8.6
+- Laravel 13
+- PostgreSQL
+- Laravel Sanctum
+- Pest (automated testing)
+- REST API
 
 ## Features
 
-### 1. Authentication
-- User registration
-- User login
-- User logout
-- Token-based authentication using Laravel Sanctum
+### Authentication
+- User registration and login.
+- Logout using Laravel Sanctum.
+- Protected API endpoints.
 
-### 2. Organization Management
-- Create organizations
-- Automatically assign the creator as organization admin
-- View organizations
-- Add organization members
-- Update member roles
-- Remove members
-- Support multiple organizations per user
+### Organization Management
+- Create and view organizations.
+- Automatically assign the creator as organization admin.
+- Add and remove organization members.
+- Manage member roles: admin, manager, and employee.
+- Restrict organization operations using authorization Gates.
 
-### 3. Project Management
-- Create projects within organizations
-- View organization projects
-- View individual project details
-- Add and remove project members
-- Bulk-add multiple project members
-- Update projects
-- Delete projects
-- Role-based project access
+### Project Management
+- Create, view, update, and delete projects.
+- Automatically add the project creator as a member.
+- Add and remove project members.
+- Add multiple members to a project.
+- Restrict project access based on membership and permissions.
+- Filter projects according to organization membership and role.
 
-### 4. Task Management
-- Create tasks within projects
-- Assign tasks to project members
-- Unassign users from tasks
-- Update task information
-- View individual tasks
-- List all tasks in a project
-- View tasks assigned to the authenticated user
-- Delete tasks
+### Task Management
+- Create, update, view, and delete tasks.
+- Assign and unassign tasks.
+- View project tasks and assigned tasks.
+- Set task deadlines and descriptions.
+- Validate project membership before assigning tasks.
 
-### 5. Task Workflow and Review
-WorkBoard implements a task lifecycle:
+### Task Workflow
+Tasks follow a structured workflow:
 
 `Pending → In Progress → Under Review → Completed`
 
-Features include:
-- Assigned employees can start tasks.
-- Employees can submit completed work for review.
-- Submissions can include file attachments and descriptions.
-- Managers and administrators can review submissions.
-- Managers can approve or reject submitted work.
-- Rejected tasks return to `In Progress`.
-- Review decisions and feedback are recorded.
+- Employees can start assigned tasks.
+- Employees can submit tasks for review.
+- Managers and admins can approve or reject submissions.
+- Rejected tasks can return to the in-progress stage.
+- Task submissions support descriptions and file attachments.
 
-## Authorization and Business Rules
+### Collaboration and Activity Tracking
+- Add comments to tasks.
+- Edit and delete comments.
+- Track task activities, including creation, assignment, updates, and workflow actions.
+- View task activity history.
 
-WorkBoard uses Laravel Gates to enforce access control.
+## Architecture
 
-- Organization roles are stored in the organization membership relationship.
-- Organization admins can manage organization members.
-- Admins and managers can create and manage projects and tasks.
-- Project access is restricted according to organization membership and project membership.
-- Users can only be assigned to projects and tasks when they satisfy the relevant membership requirements.
-- Only assigned employees can start and submit their tasks.
-- Only authorized managers and admins can approve or reject submissions.
-- Users can only modify their own comments once the collaboration feature is implemented.
+The application follows a service-oriented structure:
 
-## Project Structure
+- **Controllers:** Handle HTTP requests and responses.
+- **Services:** Contain business logic and application operations.
+- **Form Requests:** Handle request validation.
+- **API Resources:** Standardize API responses.
+- **Models:** Manage database relationships and data.
+- **Authorization Gates:** Control access to protected operations.
 
-The application follows a service-oriented approach to separate business logic from HTTP controllers.
+## Database Design
 
-```text
-app/
-├── Http/
-│   ├── Controllers/
-│   └── Requests/
-│
-├── Models/
-│
-└── Services/
-    ├── OrganizationService.php
-    ├── ProjectService.php
-    ├── TaskService.php
-    └── CommentService.php
+Main models include:
+
+- User
+- Organization
+- Project
+- Task
+- TaskSubmission
+- Comment
+- TaskActivity
+
+Many-to-many relationships are used for organization and project memberships, with pivot data for membership roles and timestamps.
+
+## Testing
+
+Feature tests use Pest and Laravel's testing tools.
+
+Current automated test coverage includes:
+
+- Organization creation and membership management.
+- Organization role permissions.
+- Project creation and creator membership.
+- Project member management.
+- Project access restrictions.
+- Project updates and deletion.
+
+Task management and workflow test coverage is still being expanded.
+
+Run the test suite:
+
+```bash
+php artisan test
 ```
 
-- **Models:** Define database entities and relationships.
-- **Controllers:** Handle incoming HTTP requests and API responses.
-- **Form Requests:** Handle request validation.
-- **Services:** Contain business logic and database operations.
-- **Gates:** Handle authorization and access control.
+Run a specific test file:
 
-## API Endpoints
+```bash
+php artisan test --filter=ProjectTest
+```
 
-All protected endpoints require a valid Sanctum Bearer Token.
+## Installation
 
-### Authentication
+1. Clone the repository:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/register` | Register a user |
-| POST | `/api/login` | Login |
-| POST | `/api/logout` | Logout |
+```bash
+git clone https://github.com/Eyosi35/Workboard.git
+cd Workboard
+```
 
-### Organizations
+2. Install dependencies:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/organizations` | List organizations |
-| POST | `/api/organizations` | Create organization |
-| POST | `/api/organizations/{organization}/members` | Add member |
-| PATCH | `/api/organizations/{organization}/members` | Update member role |
-| DELETE | `/api/organizations/{organization}/members` | Remove member |
+```bash
+composer install
+```
 
-### Projects
+3. Create the environment file:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/organizations/{organization}/projects` | List organization projects |
-| POST | `/api/organizations/{organization}/projects` | Create project
+```bash
+cp .env.example .env
+```
+
+4. Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+5. Configure your PostgreSQL database in `.env`.
+
+6. Run migrations:
+
+```bash
+php artisan migrate
+```
+
+7. Start the development server:
+
+```bash
+php artisan serve
+```
+
+## Project Status
+
+**Core organization and project management:** Implemented and covered by feature tests.
+
+**Task management, workflow, and collaboration:** Implemented; automated testing and refinement are ongoing.
+
+WorkBoard is an ongoing backend development project focused on building a structured, maintainable REST API using Laravel and practical software engineering principles.
