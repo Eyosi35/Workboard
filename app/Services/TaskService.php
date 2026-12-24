@@ -100,12 +100,15 @@ class TaskService
         });
     }
 
-    public function assignTask(Task $task, User $user): Task
-    {
-        return DB::transaction(function () use ($task, $user) {
+    public function assignTask(
+        Task $task,
+        User $assignedUser,
+        User $actor
+    ): Task {
+        return DB::transaction(function () use ($task, $assignedUser, $actor) {
 
             $userBelongsToProject = $task->project->users()
-                ->where('users.id', $user->id)
+                ->where('users.id', $assignedUser->id)
                 ->exists();
 
             if (!$userBelongsToProject) {
@@ -116,26 +119,29 @@ class TaskService
                 ]);
             }
 
-            $task->assigned_to = $user->id;
+            $task->assigned_to = $assignedUser->id;
             $task->save();
 
             $this->activityService->log(
                 $task,
-                $user,
+                $actor,
                 'assigned',
-                "Task was assigned to {$user->name}.",
-                ['assigned_user_id' => $user->id]
+                "Task was assigned to {$assignedUser->name}.",
+                ['assigned_user_id' => $assignedUser->id]
             );
 
             return $this->loadTaskRelations($task);
         });
     }
 
-    public function removeMember(Task $task, User $user): Task
-    {
-        return DB::transaction(function () use ($task, $user) {
+    public function removeMember(
+        Task $task,
+        User $assignedUser,
+        User $actor
+    ): Task {
+        return DB::transaction(function () use ($task, $assignedUser, $actor) {
 
-            if ($task->assigned_to !== $user->id) {
+            if ($task->assigned_to !== $assignedUser->id) {
                 throw ValidationException::withMessages([
                     'email' => [
                         'This user is not assigned to this task.',
@@ -148,10 +154,10 @@ class TaskService
 
             $this->activityService->log(
                 $task,
-                $user,
+                $actor,
                 'unassigned',
-                "User {$user->name} was unassigned from the task.",
-                ['unassigned_user_id' => $user->id]
+                "User {$assignedUser->name} was unassigned from the task.",
+                ['unassigned_user_id' => $assignedUser->id]
             );
 
             return $this->loadTaskRelations($task);

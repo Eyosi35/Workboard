@@ -48,7 +48,11 @@ class TaskManagementController extends Controller
             $request->validated('email')
         )->firstOrFail();
 
-        $assignedTask = $service->assignTask($task, $user);
+        $assignedTask = $service->assignTask(
+            $task,
+            $user,
+            $request->user()
+        );
 
         return response()->json([
             'message' => 'Task assigned successfully',
@@ -70,7 +74,11 @@ class TaskManagementController extends Controller
             $request->validated('email')
         )->firstOrFail();
 
-        $updatedTask = $service->removeMember($task, $user);
+        $updatedTask = $service->removeMember(
+            $task,
+            $user,
+            $request->user()
+        );
 
         return response()->json([
             'message' => 'User unassigned from task successfully',
@@ -79,10 +87,10 @@ class TaskManagementController extends Controller
     }
 
     public function update(
-        TaskService $service,
+        UpdateTaskRequest $request,
         Project $project,
         Task $task,
-        UpdateTaskRequest $request
+        TaskService $service
     ) {
         Gate::authorize('manage-tasks', $project);
         Gate::authorize('task-belongs-to-project', [$project, $task]);
@@ -90,7 +98,8 @@ class TaskManagementController extends Controller
         $updatedTask = $service->updateTask(
             $task,
             $project,
-            $request->validated()
+            $request->validated(),
+            $request->user()
         );
 
         return response()->json([
