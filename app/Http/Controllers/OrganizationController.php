@@ -25,12 +25,11 @@ class OrganizationController extends Controller
             ->get();
 
         return response()->json([
-            'organization' => OrganizationResource::collection($organizations)
+            'organizations' => OrganizationResource::collection($organizations)
         ]);
     }
 
     public function store(
-        User $user,
         OrganizationService $service,
         StoreOrganizationRequest $request
     ){
@@ -59,12 +58,7 @@ class OrganizationController extends Controller
 
         return response()->json([
             'message' => 'Member added successfully',
-            'member' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $request->validated()['role'],
-            ],
+            'member' => new UserResource($user)
         ], 201);
     }
 

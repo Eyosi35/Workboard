@@ -9,12 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrganizationService
-{  
-    public function __construct()
-    {
-       
-    }
-
+{     
     public function createOrganization(User $user, array $data){
         return DB::transaction(function () use ($user, $data){
             

@@ -51,7 +51,7 @@ test('user can only see organizations they belong to', function () {
     $this->actingAs($user)
         ->getJson('/api/organizations')
         ->assertOk()
-        ->assertJsonCount(0, 'organization');
+        ->assertJsonCount(0, 'organizations');
 });
 
 test('organization admin can add a member', function () {

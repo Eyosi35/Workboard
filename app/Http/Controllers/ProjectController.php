@@ -10,6 +10,7 @@ use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Http\Resources\ProjectResource;
+use App\Http\Resources\UserResource;
 use App\Services\ProjectService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -62,7 +63,7 @@ class ProjectController extends Controller
         return response()->json([
             'message' => 'Project created successfully',
             'project' => new ProjectResource($project)
-        ]);
+        ], 201);
     }
 
     public function projectMembers(
@@ -74,7 +75,7 @@ class ProjectController extends Controller
         $members = $service->getProjectMembers($project);
 
         return response()->json([
-            'members' => $members,
+            'members' => UserResource::collection($members),
         ]);
     }
 
@@ -93,7 +94,7 @@ class ProjectController extends Controller
 
         return response()->json([
             'message' => 'Employee added',
-            'member' => $member
+            'member' => new UserResource($member)
         ],201);
     }
 

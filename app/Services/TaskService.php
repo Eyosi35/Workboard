@@ -267,6 +267,10 @@ class TaskService
     ): Task {
         return DB::transaction(function () use ($task, $user, $data) {
 
+            $task = Task::whereKey($task->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+                    
             if ($user->id !== $task->assigned_to) {
                 throw ValidationException::withMessages([
                     'user' => [

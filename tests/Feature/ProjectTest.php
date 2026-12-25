@@ -23,9 +23,9 @@ test('organization admin can create a project', function () {
             'status' => 'not_started',
         ]);
 
-    $response->assertOk()
-        ->assertJsonPath('project.name', 'Inventory API');
-
+    $response->assertCreated()
+    ->assertJsonPath('project.name', 'Inventory API');
+    
     $this->assertDatabaseHas('projects', [
         'organization_id' => $organization->id,
         'created_by' => $admin->id,

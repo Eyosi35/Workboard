@@ -5,17 +5,12 @@ namespace App\Services;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ProjectService
 {  
-    public function __construct()
-    {
-    }
-
     public function createProject(
         User $user,
         Organization $organization,

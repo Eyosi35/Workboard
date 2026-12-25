@@ -23,8 +23,8 @@ class AddOrganizationMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'string', 'exists:users,email'],
-            'role' => ['required', 'string']
+            'email' => ['required', 'email', 'exists:users,email'],
+            'role' => ['required', 'string', 'in:manager,employee'],
         ];
     }
 }
